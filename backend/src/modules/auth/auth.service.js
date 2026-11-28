@@ -81,10 +81,16 @@ export const authService = {
       );
     }
 
-    const token = jwt.sign({ role: user.role }, config.jwtSecret, {
-      subject: String(user.id),
-      expiresIn: config.jwtExpiresInSeconds,
-    });
+    // sv: the session version of the user; a password reset increases it,
+    // which ends every session opened before (FR-04, see authenticate).
+    const token = jwt.sign(
+      { role: user.role, sv: user.sessionVersion },
+      config.jwtSecret,
+      {
+        subject: String(user.id),
+        expiresIn: config.jwtExpiresInSeconds,
+      },
+    );
     return { user: toPublicUser(user), token };
   },
 };
