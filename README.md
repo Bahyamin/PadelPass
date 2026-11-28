@@ -220,6 +220,23 @@ Returns `{ "upcoming": [...], "past": [...] }`, only with the bookings of the lo
 
 The page `/my-bookings` of the front end ("My bookings" on the home page, once logged in) shows both lists.
 
+### Change or cancel a booking — `PATCH /api/bookings/:id`, `POST /api/bookings/:id/cancel` (player, staff)
+
+The player of the booking can change its slot or cancel it up to 24 hours before its start (FR-15, RULE-06, setting `cancellationDeadlineHours`); staff can at any time. Another player's booking answers `404 BOOKING_NOT_FOUND`.
+
+- `PATCH /api/bookings/:id` with the new slot `{ "courtId", "date", "start", "duration" }`: the rules of a new booking apply (future slot, booking window, opening hours, court open and free, `no_overlap`), the court price is computed again, and the reserved equipment must be available in the new slot (it keeps its price). Answers `200` with the booking; the player gets the "booking changed" email.
+- `POST /api/bookings/:id/cancel`: the booking gets the status `CANCELLED` (never deleted); its slot and its equipment are free again at once. Answers `200` with the booking; the player gets the cancellation email.
+
+Each change or cancellation is written in `audit_logs`.
+
+| Status | Meaning |
+| --- | --- |
+| `400` | `SAME_SLOT`, or a rule of the new slot (`SLOT_IN_PAST`, `OUTSIDE_BOOKING_WINDOW`, `OUTSIDE_OPENING_HOURS`...) |
+| `409` | `CHANGE_DEADLINE_PASSED`: less than 24 hours before the start, with the phone of the club (`CLUB_PHONE`) in the message |
+| `409` | `SLOT_UNAVAILABLE`, `COURT_CLOSED`, `EQUIPMENT_UNAVAILABLE` (new slot), or `BOOKING_NOT_ACTIVE` (already cancelled or finished) |
+
+`GET /api/bookings/me` gives for each booking `canChange` and `changeDeadline`, plus `changeDeadlineHours` and `clubPhone`. In the front end, "My bookings" has "Change the slot" and "Cancel" (after a confirmation) for each upcoming booking; less than 24 hours before, they are disabled and the phone of the club is shown. Staff open the same page `/bookings/:id/change` from the booking details.
+
 ### Equipment of a booking — `/api/bookings/:id/equipment` (player)
 
 The player of the booking, or staff, can change its rackets and balls later, until 2 hours before the start (setting `equipmentChangeDeadlineHours`). Another player's booking answers `404 BOOKING_NOT_FOUND`.
