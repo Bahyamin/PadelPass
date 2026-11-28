@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 
 const STATUS_LABELS = {
   CONFIRMED: 'Confirmed',
@@ -26,9 +26,45 @@ const equipmentLabel = (equipment) =>
     ? equipment.map((e) => `${e.quantity} × ${e.name}`).join(', ')
     : 'None';
 
-// One list of bookings (upcoming or past), as a table. With canChange, a
-// confirmed booking gets a link to change its equipment (FR-18).
-function BookingTable({ title, bookings, empty, canChange = false }) {
+// The actions on an upcoming confirmed booking: change its equipment (FR-18),
+// change its slot or cancel it (FR-15). Less than 24 hours before the start,
+// the slot and the cancellation can only be changed by the club: the buttons
+// are disabled and the phone number of the club is shown (UC-06 A1).
+function BookingActions({ booking, rules, onChangeSlot, onCancel }) {
+  if (booking.status !== 'CONFIRMED') return null;
+  return (
+    <>
+      <Link to={`/my-bookings/${booking.id}/equipment`}>Change equipment</Link>{' '}
+      <button
+        type="button"
+        disabled={!booking.canChange}
+        onClick={() => onChangeSlot(booking)}
+      >
+        Change the slot
+      </button>{' '}
+      <button
+        type="button"
+        disabled={!booking.canChange}
+        onClick={() => onCancel(booking)}
+      >
+        Cancel
+      </button>
+      {!booking.canChange && (
+        <>
+          {' '}
+          <span>
+            {`Less than ${rules.changeDeadlineHours} hours before the start: ` +
+              `call the club at ${rules.clubPhone}.`}
+          </span>
+        </>
+      )}
+    </>
+  );
+}
+
+// One list of bookings (upcoming or past), as a table. With actions, each
+// confirmed booking gets its action buttons.
+function BookingTable({ title, bookings, empty, actions }) {
   return (
     <section aria-label={title}>
       <h2>{title}</h2>
@@ -46,7 +82,7 @@ function BookingTable({ title, bookings, empty, canChange = false }) {
               <th scope="col">Total price</th>
               <th scope="col">Status</th>
               <th scope="col">Payment</th>
-              {canChange && <th scope="col">Actions</th>}
+              {actions && <th scope="col">Actions</th>}
             </tr>
           </thead>
           <tbody>
@@ -62,15 +98,7 @@ function BookingTable({ title, bookings, empty, canChange = false }) {
                 <td>{b.totalPrice} EUR</td>
                 <td>{STATUS_LABELS[b.status] ?? b.status}</td>
                 <td>{PAYMENT_LABELS[b.paymentStatus] ?? b.paymentStatus}</td>
-                {canChange && (
-                  <td>
-                    {b.status === 'CONFIRMED' && (
-                      <Link to={`/my-bookings/${b.id}/equipment`}>
-                        Change equipment
-                      </Link>
-                    )}
-                  </td>
-                )}
+                {actions && <td>{actions(b)}</td>}
               </tr>
             ))}
           </tbody>
@@ -82,24 +110,80 @@ function BookingTable({ title, bookings, empty, canChange = false }) {
 
 // My bookings page (FR-14, UC-07): the upcoming bookings first, then the
 // past ones. The API only returns the bookings of the logged-in player.
+// A booking can be cancelled from here, after a confirmation (FR-15, UC-06).
 export default function MyBookings() {
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState(null);
   const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [toCancel, setToCancel] = useState(null);
+
+  const load = useCallback(
+    () =>
+      fetch('/api/bookings/me')
+        .then(async (res) => {
+          const data = await res.json();
+          if (res.ok) setBookings(data);
+          else setError(data.error.message);
+        })
+        .catch(() => setError('Could not reach the server, try again later')),
+    [],
+  );
 
   useEffect(() => {
-    fetch('/api/bookings/me')
-      .then(async (res) => {
-        const data = await res.json();
-        if (res.ok) setBookings(data);
-        else setError(data.error.message);
-      })
-      .catch(() => setError('Could not reach the server, try again later'));
-  }, []);
+    load();
+  }, [load]);
+
+  async function confirmCancel() {
+    setMessage('');
+    setError('');
+    try {
+      const res = await fetch(`/api/bookings/${toCancel.id}/cancel`, {
+        method: 'POST',
+      });
+      const data = await res.json();
+      setToCancel(null);
+      if (!res.ok) return setError(data.error.message);
+      setMessage('Booking cancelled. The slot is free again.');
+      await load();
+    } catch {
+      setError('Could not reach the server, try again later');
+    }
+  }
+
+  const actions = (booking) => (
+    <BookingActions
+      booking={booking}
+      rules={bookings}
+      onChangeSlot={(b) => navigate(`/bookings/${b.id}/change`)}
+      onCancel={(b) => {
+        setToCancel(b);
+        setMessage('');
+        setError('');
+      }}
+    />
+  );
 
   return (
     <main>
       <h1>My bookings</h1>
       {error && <p role="alert">{error}</p>}
+      {message && <p role="status">{message}</p>}
+      {toCancel && (
+        <section aria-label="Cancel a booking">
+          <p>
+            {`Cancel your booking of ${dayLabel(toCancel.date)}, ` +
+              `${toCancel.start} - ${toCancel.end}, ${toCancel.courtName}? ` +
+              'The slot will be free for other players.'}
+          </p>
+          <button type="button" onClick={confirmCancel}>
+            Yes, cancel the booking
+          </button>{' '}
+          <button type="button" onClick={() => setToCancel(null)}>
+            Keep my booking
+          </button>
+        </section>
+      )}
       {!bookings && !error && <p>Loading…</p>}
       {bookings && (
         <>
@@ -107,7 +191,7 @@ export default function MyBookings() {
             title="Upcoming bookings"
             bookings={bookings.upcoming}
             empty="No upcoming booking."
-            canChange
+            actions={actions}
           />
           <BookingTable
             title="Past bookings"

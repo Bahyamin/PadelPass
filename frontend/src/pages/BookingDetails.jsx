@@ -86,6 +86,11 @@ export default function BookingDetails() {
           Payment:{' '}
           {PAYMENT_LABELS[booking.paymentStatus] ?? booking.paymentStatus}
         </p>
+        <p>
+          <Link to={`/bookings/${booking.id}/change`}>
+            Change or cancel this booking
+          </Link>
+        </p>
       </section>
 
       <section aria-label="Equipment">
