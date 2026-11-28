@@ -1,8 +1,11 @@
+import { config } from '../../config/index.js';
 import { CLUB_TIME_ZONE, clubToday } from '../../utils/time.js';
+import { changeDeadlineHours } from './bookings.service.js';
 import { myBookingsRepository } from './myBookings.repository.js';
 import { formatPrice } from './pricing.js';
 
 const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
 
 const toCents = (price) => Math.round(Number(price) * 100);
 
@@ -18,7 +21,10 @@ const clubClock = (instant) =>
 // One booking as the player sees it (FR-14): date, time, court, duration,
 // equipment, prices, status and payment status. Prices are strings with two
 // decimals ("60.00"), like in the rest of the API.
-function toView(booking) {
+// deadlineHours (RULE-06): until when the player can change or cancel it
+// online (changeDeadline, club time) and whether it is still possible now.
+function toView(booking, deadlineHours, now) {
+  const deadline = new Date(booking.startTime - deadlineHours * HOUR);
   const equipmentCents = booking.equipment.reduce(
     (sum, e) => sum + e.quantity * toCents(e.unitPrice),
     0,
@@ -43,16 +49,26 @@ function toView(booking) {
     totalPrice: formatPrice(totalCents),
     status: booking.status,
     paymentStatus: booking.paymentStatus,
+    changeDeadline: `${clubToday(deadline)}T${clubClock(deadline)}`,
+    canChange: booking.status === 'CONFIRMED' && now <= deadline,
   };
 }
 
 export const myBookingsService = {
   // The bookings of the logged-in player, split in two lists: upcoming
   // (not finished yet, soonest first), then past (most recent first).
+  // With the change deadline and the phone number of the club (UC-06 A1).
   async list(userId, now = new Date()) {
     const bookings = await myBookingsRepository.findByUser(userId);
+    const hours = await changeDeadlineHours();
+    const view = (b) => toView(b, hours, now);
     const upcoming = bookings.filter((b) => b.endTime > now);
     const past = bookings.filter((b) => b.endTime <= now).reverse();
-    return { upcoming: upcoming.map(toView), past: past.map(toView) };
+    return {
+      upcoming: upcoming.map(view),
+      past: past.map(view),
+      changeDeadlineHours: hours,
+      clubPhone: config.clubPhone,
+    };
   },
 };

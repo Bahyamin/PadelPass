@@ -46,13 +46,15 @@ export const bookingsRepository = {
 
   // A confirmed booking of the court that overlaps [from, to), if any.
   // Cancelled bookings free their slot, like in the no_overlap constraint.
-  findOverlappingBooking(courtId, from, to) {
+  // ignoredBookingId: the booking being moved, which does not block itself.
+  findOverlappingBooking(courtId, from, to, ignoredBookingId) {
     return prisma.booking.findFirst({
       where: {
         courtId,
         status: 'CONFIRMED',
         startTime: { lt: to },
         endTime: { gt: from },
+        ...(ignoredBookingId && { id: { not: ignoredBookingId } }),
       },
       select: { id: true },
     });
@@ -98,6 +100,82 @@ export const bookingsRepository = {
         include: WITH_EQUIPMENT,
       });
       return { booking, active };
+    });
+  },
+
+  // Moves a booking to a new slot (FR-15, UC-06) in one transaction:
+  // - the booking row is locked (two changes of the same booking run one
+  //   after the other) and must still be confirmed, else null is returned;
+  // - its equipment must fit in the stock of the new slot: the stock is read
+  //   with the type rows locked, and check(stock, keptPrices) throws when an
+  //   item is missing (RULE-08); the reserved equipment keeps its price;
+  // - the no_overlap constraint still refuses a slot taken in the meantime.
+  // slot: { courtId, startTime, endTime, courtPrice }. One audit line.
+  moveBooking(bookingId, slot, userId, check) {
+    return prisma.$transaction(async (tx) => {
+      const [row] =
+        await tx.$queryRaw`SELECT status FROM bookings WHERE id = ${bookingId} FOR UPDATE`;
+      if (row?.status !== 'CONFIRMED') return null;
+
+      const current = await tx.bookingEquipment.findMany({
+        where: { bookingId },
+      });
+      if (current.length) {
+        const stock = await readEquipmentStock(
+          tx,
+          current.map((e) => e.typeId),
+          slot.startTime,
+          slot.endTime,
+          { ignoredBookingId: bookingId, lock: true },
+        );
+        check(
+          stock,
+          Object.fromEntries(current.map((e) => [e.typeId, e.unitPrice])),
+          current.map(({ typeId, quantity }) => ({ typeId, quantity })),
+        );
+      }
+
+      const booking = await tx.booking.update({
+        where: { id: bookingId },
+        data: slot,
+        include: WITH_EQUIPMENT,
+      });
+      await tx.auditLog.create({
+        data: {
+          userId,
+          action: 'UPDATE',
+          entity: 'bookings',
+          entityId: bookingId,
+          details: slot,
+        },
+      });
+      return booking;
+    });
+  },
+
+  // Cancels a confirmed booking (FR-15, UC-06): its slot and its equipment
+  // are free again, since only confirmed bookings count. The update only
+  // touches a confirmed booking, so two cancellations cannot both succeed.
+  // Returns the cancelled booking, or null if it was not confirmed any more.
+  cancel(bookingId, userId) {
+    return prisma.$transaction(async (tx) => {
+      const { count } = await tx.booking.updateMany({
+        where: { id: bookingId, status: 'CONFIRMED' },
+        data: { status: 'CANCELLED' },
+      });
+      if (count === 0) return null;
+      await tx.auditLog.create({
+        data: {
+          userId,
+          action: 'CANCEL',
+          entity: 'bookings',
+          entityId: bookingId,
+        },
+      });
+      return tx.booking.findUnique({
+        where: { id: bookingId },
+        include: WITH_EQUIPMENT,
+      });
     });
   },
 };

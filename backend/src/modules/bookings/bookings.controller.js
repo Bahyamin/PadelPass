@@ -19,6 +19,16 @@ export const bookingsController = {
     res.status(201).json(await bookingsService.create(req.user.id, req.body));
   },
 
+  async change(req, res) {
+    res.json(
+      await bookingsService.change(req.user, Number(req.params.id), req.body),
+    );
+  },
+
+  async cancel(req, res) {
+    res.json(await bookingsService.cancel(req.user, Number(req.params.id)));
+  },
+
   async getEquipment(req, res) {
     res.json(
       await bookingEquipmentService.get(req.user, Number(req.params.id)),
