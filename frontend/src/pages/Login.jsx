@@ -60,6 +60,9 @@ export default function Login() {
         <button type="submit">Log in</button>
       </form>
       <p>
+        <Link to="/forgot-password">Forgot your password?</Link>
+      </p>
+      <p>
         No account yet? <Link to="/register">Create an account</Link>
       </p>
       <p>
