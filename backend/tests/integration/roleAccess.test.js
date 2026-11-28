@@ -37,6 +37,8 @@ const LOGGED_IN_ROUTES = [
   ['GET', '/api/bookings/1/equipment'],
   ['PUT', '/api/bookings/1/equipment'],
   ['GET', '/api/bookings/1'],
+  ['PATCH', '/api/bookings/1'],
+  ['POST', '/api/bookings/1/cancel'],
 ];
 
 // Front desk ("Staff" access in the SDD): requireRole(STAFF), so staff,

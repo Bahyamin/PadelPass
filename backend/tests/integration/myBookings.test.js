@@ -144,6 +144,9 @@ describe('GET /api/bookings/me', () => {
       totalPrice: '73.00',
       status: 'CONFIRMED',
       paymentStatus: 'UNPAID',
+      // PAD-26: changeable online until 24 hours before the start.
+      changeDeadline: `${addDays(today, 1)}T18:00`,
+      canChange: true,
     });
     expect(res.body.upcoming[1]).toMatchObject({
       courtName: 'Court 2',
@@ -181,6 +184,11 @@ describe('GET /api/bookings/me', () => {
 
     const res = await agent.get('/api/bookings/me');
 
-    expect(res.body).toEqual({ upcoming: [], past: [] });
+    expect(res.body).toEqual({
+      upcoming: [],
+      past: [],
+      changeDeadlineHours: 24,
+      clubPhone: '01 23 45 67 89',
+    });
   });
 });
