@@ -42,6 +42,16 @@ const LOGGED_IN_ROUTES = [
   ['POST', '/api/bookings/1/cancel'],
 ];
 
+// Equipment managers and administrators: requireRole(EQUIPMENT_MANAGER).
+const EQUIPMENT_MANAGER_ROUTES = [
+  // Equipment inventory (FR-26)
+  ['GET', '/api/admin/equipment-types'],
+  ['POST', '/api/admin/equipment-types'],
+  ['PATCH', '/api/admin/equipment-types/1'],
+  ['POST', '/api/admin/equipment-items'],
+  ['PATCH', '/api/admin/equipment-items/1'],
+];
+
 // Front desk ("Staff" access in the SDD): requireRole(STAFF), so staff,
 // equipment managers and administrators.
 const STAFF_ROUTES = [
@@ -135,6 +145,26 @@ describe('role-based access to the API', () => {
       expect(asPlayer.body.error.code).toBe('FORBIDDEN');
 
       for (const role of ['STAFF', 'EQUIPMENT_MANAGER', 'ADMIN']) {
+        const res = await call(agents[role], method, url);
+        expect(res.status, role).not.toBe(401);
+        expect(res.status, role).not.toBe(403);
+      }
+    },
+  );
+
+  it.each(EQUIPMENT_MANAGER_ROUTES)(
+    '%s %s: 401 without login, 403 for a player and the front desk, open to equipment managers',
+    async (method, url) => {
+      const anonymous = await call(request(app), method, url);
+      expect(anonymous.status).toBe(401);
+
+      for (const role of ['PLAYER', 'STAFF']) {
+        const res = await call(agents[role], method, url);
+        expect(res.status, role).toBe(403);
+        expect(res.body.error.code, role).toBe('FORBIDDEN');
+      }
+
+      for (const role of ['EQUIPMENT_MANAGER', 'ADMIN']) {
         const res = await call(agents[role], method, url);
         expect(res.status, role).not.toBe(401);
         expect(res.status, role).not.toBe(403);
