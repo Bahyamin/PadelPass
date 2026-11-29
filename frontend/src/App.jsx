@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router';
 import RequireAuth from './auth/RequireAuth.jsx';
-import { ADMIN, STAFF } from './auth/roles.js';
+import { ADMIN, EQUIPMENT_MANAGER, STAFF } from './auth/roles.js';
 import AdminCourts from './pages/AdminCourts.jsx';
 import AdminSettings from './pages/AdminSettings.jsx';
 import Availability from './pages/Availability.jsx';
@@ -8,6 +8,7 @@ import BookCourt from './pages/BookCourt.jsx';
 import BookingDetails from './pages/BookingDetails.jsx';
 import BookingEquipment from './pages/BookingEquipment.jsx';
 import ChangeBooking from './pages/ChangeBooking.jsx';
+import EquipmentInventory from './pages/EquipmentInventory.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import MyBookings from './pages/MyBookings.jsx';
@@ -77,6 +78,14 @@ export default function App() {
         element={
           <RequireAuth roles={ADMIN}>
             <AdminSettings />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/admin/equipment"
+        element={
+          <RequireAuth roles={EQUIPMENT_MANAGER}>
+            <EquipmentInventory />
           </RequireAuth>
         }
       />

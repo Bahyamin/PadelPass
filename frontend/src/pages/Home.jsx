@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext.jsx';
-import { ADMIN, STAFF, hasRole } from '../auth/roles.js';
+import { ADMIN, EQUIPMENT_MANAGER, STAFF, hasRole } from '../auth/roles.js';
 
 export default function Home() {
   const { user, logout } = useAuth();
@@ -31,6 +31,11 @@ export default function Home() {
           {hasRole(user, ADMIN) && (
             <p>
               <Link to="/admin/settings">Club settings</Link>
+            </p>
+          )}
+          {hasRole(user, EQUIPMENT_MANAGER) && (
+            <p>
+              <Link to="/admin/equipment">Equipment inventory</Link>
             </p>
           )}
           {hasRole(user, ADMIN) && (
