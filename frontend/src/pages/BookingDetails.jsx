@@ -130,6 +130,13 @@ export default function BookingDetails() {
             </tbody>
           </table>
         )}
+        {booking.status === 'CONFIRMED' && booking.equipment.length > 0 && (
+          <p>
+            <Link to={`/staff/bookings/${booking.id}/pick-up`}>
+              Record the pick-up
+            </Link>
+          </p>
+        )}
       </section>
 
       <p>
