@@ -266,6 +266,17 @@ For the front desk (FR-27, AC-16): any day, past or future (today without `date`
 
 In the front end, "Daily planning" (home page, staff only) shows the day as a timeline: one row per court, one column per 30 minutes. Each booking links to its details page (`/staff/bookings/:id`): slot, player or guest, prices, payment status, reserved equipment and items handed out. The actions on a booking (pick-up, return, payment, change or cancel) are added to this page by their own stories.
 
+### Equipment pick-up — `/api/staff/bookings/:id/pickup` (staff)
+
+The front desk records the items handed out for a booking (FR-20, BR-10, UC-10).
+
+| Route | Body and answer |
+| --- | --- |
+| `GET` | `{ booking, types, handedOut }`: for each reserved type, the quantity `reserved`, `handedOut` and `remaining`, with every item of the type (`code`, `status`) |
+| `POST` | `{ "codes": ["RKT-01", "BAL-03"] }`: each item gets the status `RENTED` and a row in `rentals` with the pick-up time. `201` with the same view as `GET` |
+
+Refusals, nothing saved: `404 ITEM_NOT_FOUND` (unknown code), `409 ITEM_NOT_AVAILABLE` (item not `AVAILABLE`: rented, damaged, in maintenance or lost), `409 ITEM_NOT_RESERVED` (type not reserved by the booking), `409 TOO_MANY_ITEMS` (more than the quantity reserved minus the items already handed out), `409 BOOKING_NOT_ACTIVE`. The booking row and the chosen items are locked during the check (`SELECT ... FOR UPDATE`), so two desks cannot hand out the same item. In the front end, the booking details page links to "Record the pick-up" (`/staff/bookings/:id/pick-up`): one checkbox per item code, only the available ones can be ticked.
+
 ## Database
 
 PostgreSQL 16 runs in Docker (`docker-compose.yml`), on port **5433** of your machine so it does not clash with a locally installed PostgreSQL. The schema is managed with Prisma (`backend/prisma/schema.prisma`) and follows the SDD, section 4.1: `users`, `courts`, `court_closures`, `opening_hours`, `pricing_rules`, `settings`, `bookings`, `booking_equipment`, `equipment_types`, `equipment_items`, `rentals`, `notifications`, `audit_logs`.
