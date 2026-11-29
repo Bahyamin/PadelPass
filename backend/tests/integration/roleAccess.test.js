@@ -47,6 +47,9 @@ const LOGGED_IN_ROUTES = [
 const STAFF_ROUTES = [
   // Daily planning (FR-27)
   ['GET', `/api/staff/planning?date=${today}`],
+  // Equipment pick-up (FR-20)
+  ['GET', '/api/staff/bookings/1/pickup'],
+  ['POST', '/api/staff/bookings/1/pickup'],
 ];
 
 // Administrators only: requireRole(ADMIN).
