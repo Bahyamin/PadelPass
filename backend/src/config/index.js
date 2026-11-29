@@ -17,6 +17,8 @@ export const config = {
 
   // RULE-10: a verification link expires after 48 hours.
   verificationLinkHours: 48,
+  // FR-04: a password reset link is single-use and expires after 1 hour.
+  resetLinkMinutes: 60,
 
   // Emails (SDD 3.3): Mailtrap in development. Without SMTP_HOST the emails
   // are not sent but printed in the backend console.

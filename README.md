@@ -109,6 +109,14 @@ Body: `{ "email", "password" }`. On success the answer is the user, and a JWT va
 ### POST /api/auth/logout — log out
 
 Clears the cookie. Answers `204`.
+### Forgotten password — `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` (public)
+
+FR-04: a single-use reset link, valid 1 hour, sent by email.
+
+- `forgot-password` with `{ "email" }` always answers `202` with the same message, whether the email has an account or not. For an active account, it emails a link `APP_URL/reset-password?token=...` (only a SHA-256 hash of the token is stored, in `password_reset_tokens`); a new link replaces the ones not used yet.
+- `reset-password` with `{ "token", "password" }`: the password follows the rules of the registration (`400 VALIDATION_ERROR` with `field: "password"`). `400 INVALID_TOKEN` for an unknown or already used link, `400 TOKEN_EXPIRED` after 1 hour. On success (`200`): the link is used, a login lock of the email is lifted, and **every session opened before ends**: the login token holds the `session_version` of the user, which the reset increases, and `authenticate` refuses a token with an old version (`401`, "Your session has expired, please log in again").
+
+In the front end, the login page links to "Forgot your password?" (`/forgot-password`); the link of the email opens `/reset-password`, then the login page.
 
 ### GET /api/users/me — the logged-in user (player)
 

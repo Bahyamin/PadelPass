@@ -51,6 +51,22 @@ export const verifyEmailSchema = z.object({
   token: z.string({ error: 'Token is required' }).min(1, 'Token is required'),
 });
 
+// FR-04: the email of the account whose password was forgotten.
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string({ error: 'Email is required' })
+    .trim()
+    .toLowerCase()
+    .pipe(z.email('Email is not valid')),
+});
+
+// FR-04: the token of the reset link and the new password, with the same
+// rules as the registration.
+export const resetPasswordSchema = z.object({
+  token: z.string({ error: 'Token is required' }).min(1, 'Token is required'),
+  password: registerSchema.shape.password,
+});
+
 export const resendVerificationSchema = z.object({
   email: z
     .string({ error: 'Email is required' })

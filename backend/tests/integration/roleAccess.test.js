@@ -25,8 +25,9 @@ const PUBLIC_ROUTES = [
   ['POST', '/api/auth/verify-email'],
   ['POST', '/api/auth/resend-verification'],
   ['POST', '/api/auth/login'],
+  ['POST', '/api/auth/forgot-password'],
+  ['POST', '/api/auth/reset-password'],
 ];
-
 // Any logged-in user ("Player" access in the SDD).
 const LOGGED_IN_ROUTES = [
   ['GET', '/api/users/me'],

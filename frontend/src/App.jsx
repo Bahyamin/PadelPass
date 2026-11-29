@@ -14,6 +14,8 @@ import Planning from './pages/Planning.jsx';
 import Profile from './pages/Profile.jsx';
 import Register from './pages/Register.jsx';
 import RentEquipment from './pages/RentEquipment.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import ResetPassword from './pages/ResetPassword.jsx';
 import VerifyEmail from './pages/VerifyEmail.jsx';
 
 // Pages of the app (SDD 5.2).
@@ -25,6 +27,8 @@ export default function App() {
       <Route path="/equipment" element={<RentEquipment />} />
       <Route path="/login" element={<Login />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/book" element={<Availability />} />
       <Route
         path="/book/new"
