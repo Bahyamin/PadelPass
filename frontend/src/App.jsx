@@ -7,6 +7,7 @@ import Availability from './pages/Availability.jsx';
 import BookCourt from './pages/BookCourt.jsx';
 import BookingDetails from './pages/BookingDetails.jsx';
 import BookingEquipment from './pages/BookingEquipment.jsx';
+import ChangeBooking from './pages/ChangeBooking.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import MyBookings from './pages/MyBookings.jsx';
@@ -51,6 +52,14 @@ export default function App() {
         element={
           <RequireAuth>
             <BookingEquipment />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/bookings/:id/change"
+        element={
+          <RequireAuth>
+            <ChangeBooking />
           </RequireAuth>
         }
       />

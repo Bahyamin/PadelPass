@@ -1,5 +1,11 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../App.jsx';
 import { AuthProvider } from '../auth/AuthContext.jsx';
@@ -22,7 +28,12 @@ const upcoming = {
   totalPrice: '73.00',
   status: 'CONFIRMED',
   paymentStatus: 'UNPAID',
+  changeDeadline: '2026-11-24T18:00',
+  canChange: true,
 };
+
+// What the API adds to the two lists (PAD-26).
+const rules = { changeDeadlineHours: 24, clubPhone: '01 23 45 67 89' };
 
 const past = {
   ...upcoming,
@@ -58,7 +69,7 @@ describe('My bookings page', () => {
       'GET /api/users/me': { status: 200, body: ada },
       'GET /api/bookings/me': {
         status: 200,
-        body: { upcoming: [upcoming], past: [past] },
+        body: { upcoming: [upcoming], past: [past], ...rules },
       },
     });
 
@@ -88,7 +99,7 @@ describe('My bookings page', () => {
       '73.00 EUR',
       'Confirmed',
       'To pay at the club',
-      'Change equipment',
+      'Change equipment Change the slot Cancel',
     ]);
     expect(
       within(row)
@@ -101,6 +112,69 @@ describe('My bookings page', () => {
     expect(pastRow.textContent).toMatch(/None/);
     expect(pastRow.textContent).toMatch(/Completed/);
     expect(pastRow.textContent).toMatch(/Paid/);
+  });
+
+  it('cancels a booking after a confirmation and shows the new list', async () => {
+    const fetchMock = fakeApi({
+      'GET /api/users/me': { status: 200, body: ada },
+      'GET /api/bookings/me': {
+        status: 200,
+        body: { upcoming: [upcoming], past: [], ...rules },
+      },
+      'POST /api/bookings/2/cancel': {
+        status: 200,
+        body: { id: 2, status: 'CANCELLED' },
+      },
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    const question = screen.getByRole('region', { name: 'Cancel a booking' });
+    expect(question.textContent).toMatch(
+      /^Cancel your booking of Wed, 25 Nov 2026, 18:00 - 19:30, Court 1\?/,
+    );
+    // Nothing is sent before the confirmation.
+    expect(
+      fetchMock.mock.calls.some(([url]) => url === '/api/bookings/2/cancel'),
+    ).toBe(false);
+
+    fireEvent.click(
+      within(question).getByRole('button', { name: 'Yes, cancel the booking' }),
+    );
+
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'Booking cancelled. The slot is free again.',
+    );
+    expect(
+      fetchMock.mock.calls.filter(([url]) => url === '/api/bookings/me'),
+    ).toHaveLength(2);
+  });
+
+  it('disables the buttons and gives the phone of the club less than 24 hours before', async () => {
+    fakeApi({
+      'GET /api/users/me': { status: 200, body: ada },
+      'GET /api/bookings/me': {
+        status: 200,
+        body: {
+          upcoming: [{ ...upcoming, canChange: false }],
+          past: [],
+          ...rules,
+        },
+      },
+    });
+    renderPage();
+
+    expect(
+      (await screen.findByRole('button', { name: 'Change the slot' })).disabled,
+    ).toBe(true);
+    expect(screen.getByRole('button', { name: 'Cancel' }).disabled).toBe(true);
+    expect(
+      screen.getByText(
+        'Less than 24 hours before the start: call the club at 01 23 45 67 89.',
+      ),
+    ).toBeTruthy();
+    // The equipment can still be changed until 2 hours before (PAD-29).
+    expect(screen.getByRole('link', { name: 'Change equipment' })).toBeTruthy();
   });
 
   it('says when a list is empty', async () => {

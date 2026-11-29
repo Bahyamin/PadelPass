@@ -1,3 +1,5 @@
+import { config } from '../../config/index.js';
+import { STAFF } from '../../middlewares/requireRole.js';
 import {
   ConflictError,
   NotFoundError,
@@ -19,10 +21,13 @@ import {
   isWriteConflict,
 } from './bookings.repository.js';
 import { checkEquipment, toBookingView } from './bookingEquipment.js';
+import { bookingEquipmentRepository } from './bookingEquipment.repository.js';
 import { computeCourtPrice, formatPrice } from './pricing.js';
 
 const DEFAULT_BOOKING_WINDOW_DAYS = 14; // RULE-03
 const DEFAULT_MAX_ACTIVE_BOOKINGS = 3; // RULE-04
+const DEFAULT_CHANGE_DEADLINE_HOURS = 24; // RULE-06
+const HOUR = 60 * 60 * 1000;
 const SAVE_ATTEMPTS = 3;
 
 // RULE-05, FR-11, AC-06: the slot is already taken on this court.
@@ -74,9 +79,14 @@ function limitReached(maxActive, active) {
   );
 }
 
-// Checks that a slot can be booked and computes its price. Used by the quote
-// and by the booking itself, so the summary shows exactly what will be saved.
-async function checkSlot({ courtId, date, start, duration }, now) {
+// Checks that a slot can be booked and computes its price. Used by the quote,
+// the booking and the change of a booking, so the same rules apply to all.
+// ignoredBookingId: the booking being moved, which does not block itself.
+async function checkSlot(
+  { courtId, date, start, duration },
+  now,
+  ignoredBookingId,
+) {
   const court = await bookingsRepository.findCourt(courtId);
   if (!court || !court.isActive) {
     throw new NotFoundError('This court does not exist', 'COURT_NOT_FOUND');
@@ -132,6 +142,7 @@ async function checkSlot({ courtId, date, start, duration }, now) {
       court.id,
       startTime,
       endTime,
+      ignoredBookingId,
     )
   ) {
     throw slotUnavailable();
@@ -160,6 +171,51 @@ async function checkSlot({ courtId, date, start, duration }, now) {
     endTime,
     price: formatPrice(priceCents),
   };
+}
+
+// The booking, if the user may change or cancel it: its player, or staff
+// (SDD 5.1: Owner, Staff). Anyone else gets 404, like an unknown booking: the
+// answer does not reveal the bookings of the other players (NFR-08).
+async function findOwnBooking(user, bookingId) {
+  const booking = Number.isInteger(bookingId)
+    ? await bookingEquipmentRepository.findBooking(bookingId)
+    : null;
+  const allowed =
+    booking && (booking.userId === user.id || STAFF.includes(user.role));
+  if (!allowed) {
+    throw new NotFoundError('This booking does not exist', 'BOOKING_NOT_FOUND');
+  }
+  return booking;
+}
+
+const notActive = () =>
+  new ConflictError(
+    'BOOKING_NOT_ACTIVE',
+    'This booking is already cancelled or finished',
+  );
+
+// RULE-06, FR-15, UC-06: a player can change or cancel a booking up to
+// 24 hours (setting of the admin) before its start; after that, only staff
+// can, and the player is given the phone number of the club. Staff can
+// change or cancel any booking at any time.
+export async function changeDeadlineHours() {
+  return Number(
+    (await courtsRepository.findSetting('cancellation_deadline_hours')) ??
+      DEFAULT_CHANGE_DEADLINE_HOURS,
+  );
+}
+
+async function checkCanChange(user, booking, now) {
+  if (booking.status !== 'CONFIRMED') throw notActive();
+  if (STAFF.includes(user.role)) return;
+  const hours = await changeDeadlineHours();
+  if (now > new Date(booking.startTime - hours * HOUR)) {
+    throw new ConflictError(
+      'CHANGE_DEADLINE_PASSED',
+      `A booking can be changed or cancelled online up to ${hours} hours ` +
+        `before its start. Please call the club: ${config.clubPhone}`,
+    );
+  }
 }
 
 export const bookingsService = {
@@ -212,5 +268,60 @@ export const bookingsService = {
     bookingEmailsService.notify('CREATED', booking.id);
     // The booking with its equipment and the total price (FR-19).
     return toBookingView(booking);
+  },
+
+  // Moves a booking to another free slot (FR-15, UC-06, AC-08). The rules of
+  // a new booking apply (RULE-01 to RULE-05: slot in the future, within the
+  // booking window and the opening hours, court open and free), the court
+  // price is computed again, and the reserved equipment must be available in
+  // the new slot. The number of active bookings does not change (RULE-04).
+  async change(user, bookingId, slot, now = new Date()) {
+    const booking = await findOwnBooking(user, bookingId);
+    await checkCanChange(user, booking, now);
+    const checked = await checkSlot(slot, now, booking.id);
+    if (
+      checked.court.id === booking.courtId &&
+      checked.startTime.getTime() === booking.startTime.getTime() &&
+      checked.endTime.getTime() === booking.endTime.getTime()
+    ) {
+      throw new ValidationError(
+        'This is already the slot of the booking',
+        'SAME_SLOT',
+      );
+    }
+
+    const moved = await saveBooking(() =>
+      bookingsRepository.moveBooking(
+        booking.id,
+        {
+          courtId: checked.court.id,
+          startTime: checked.startTime,
+          endTime: checked.endTime,
+          courtPrice: checked.price,
+        },
+        user.id,
+        (stock, keptPrices, wanted) =>
+          checkEquipment(wanted, stock, keptPrices),
+      ),
+    );
+    if (!moved) throw notActive();
+
+    // FR-30: email with the new slot, sent after the commit without waiting.
+    bookingEmailsService.notify('UPDATED', moved.id);
+    return toBookingView(moved);
+  },
+
+  // Cancels a booking (FR-15, UC-06): its slot and its equipment are free
+  // again at once. The booking is kept with the status CANCELLED.
+  async cancel(user, bookingId, now = new Date()) {
+    const booking = await findOwnBooking(user, bookingId);
+    await checkCanChange(user, booking, now);
+
+    const cancelled = await bookingsRepository.cancel(booking.id, user.id);
+    if (!cancelled) throw notActive();
+
+    // FR-30: cancellation email, sent after the commit without waiting.
+    bookingEmailsService.notify('CANCELLED', cancelled.id);
+    return toBookingView(cancelled);
   },
 };

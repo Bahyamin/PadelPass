@@ -37,4 +37,8 @@ export const config = {
   // SDD 6.5, PAD-39: a booking email is retried 3 times with exponential
   // back-off (1 s, 2 s, 4 s), well within the minute of FR-30.
   email: { retries: 3, retryDelayMs: 1000 },
+
+  // UC-06 A1: shown to a player who can no longer change or cancel a booking
+  // online (less than 24 hours before its start).
+  clubPhone: process.env.CLUB_PHONE || '01 23 45 67 89',
 };
