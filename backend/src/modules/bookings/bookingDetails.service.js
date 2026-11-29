@@ -9,8 +9,9 @@ const toLocal = (instant) =>
   instant ? `${clubToday(instant)}T${clubClock(instant)}` : null;
 
 // The details of a booking (SDD 5.1, FR-27): the booking with its prices,
-// the player or the guest, and the items handed out (pick-up and return).
-function toDetails(booking) {
+// the player or the guest, the items handed out (pick-up and return), and
+// the payment: who marked the booking as paid, and when (FR-29).
+function toDetails(booking, payment) {
   return {
     ...toBookingView(booking),
     player: booking.user,
@@ -25,6 +26,11 @@ function toDetails(booking) {
       returnedAt: toLocal(rental.returnedAt),
       returnCondition: rental.returnCondition,
     })),
+    payment: payment && {
+      amount: payment.details.amount,
+      paidAt: toLocal(payment.createdAt),
+      paidBy: `${payment.user.firstName} ${payment.user.lastName}`,
+    },
   };
 }
 
@@ -44,6 +50,10 @@ export const bookingDetailsService = {
         'BOOKING_NOT_FOUND',
       );
     }
-    return toDetails(booking);
+    const payment =
+      booking.paymentStatus === 'PAID'
+        ? await bookingDetailsRepository.findPayment(booking.id)
+        : null;
+    return toDetails(booking, payment);
   },
 };
