@@ -50,6 +50,8 @@ const STAFF_ROUTES = [
   // Equipment pick-up (FR-20)
   ['GET', '/api/staff/bookings/1/pickup'],
   ['POST', '/api/staff/bookings/1/pickup'],
+  // Mark a booking as paid (FR-29)
+  ['POST', '/api/staff/bookings/1/payment'],
 ];
 
 // Administrators only: requireRole(ADMIN).
