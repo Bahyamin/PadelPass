@@ -26,6 +26,8 @@ backend/src/
 backend/tests/      unit/ and integration/ tests
 ```
 
+Each layer only calls the next one (MVC, SDD 6.1): **routes** map an endpoint to a controller function; the **controller** reads the request, calls a service and sends the answer; the **service** holds the business rules; the **repository** is the only layer that talks to the database through Prisma (`src/config/db.js`). `backend/tests/unit/layers.test.js` checks these rules on every source file: a service, controller or route that imports Prisma, or a controller or route that calls a repository, makes the tests fail.
+
 Every error is returned as `{ "error": { "code", "message", "requestId" } }`.
 
 Differences with the SDD: the code is written in JavaScript (ES modules) instead of TypeScript, and the tests use Vitest instead of Jest.

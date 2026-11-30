@@ -1,6 +1,6 @@
-import { prisma } from '../../config/db.js';
 import { config } from '../../config/index.js';
 import { mailer } from './mailer.js';
+import { notificationsRepository } from './notifications.repository.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -48,8 +48,8 @@ export const notificationsService = {
       retries,
       `${type} to user ${user.id}`,
     );
-    await prisma.notification.create({
-      data: error
+    await notificationsRepository.create(
+      error
         ? {
             userId: user.id,
             bookingId,
@@ -64,7 +64,7 @@ export const notificationsService = {
             status: 'SENT',
             sentAt: new Date(),
           },
-    });
+    );
     return !error;
   },
 };
