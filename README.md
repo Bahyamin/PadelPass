@@ -321,6 +321,16 @@ The seed creates 4 courts, opening hours 08:00-23:00 every day, peak (40 €/h) 
 
 Integrity rules of the SDD (section 4.2) are enforced by PostgreSQL itself, in the first migration: the `no_overlap` exclusion constraint refuses two confirmed bookings that overlap on the same court, and CHECK constraints refuse a booking that ends before it starts or that has neither a player nor a guest.
 
+**Query helpers** (`src/utils/queryHelpers.js`), the equivalent of Mongoose query helpers: each one returns a piece of `where` that the repositories combine, so a rule is written once. For example `prisma.booking.findFirst({ where: { courtId, ...confirmedOverlapping(from, to, { exceptId }) } })`.
+
+| Helper | Rows |
+| --- | --- |
+| `active()` | `isActive: true` (courts, equipment types, users) |
+| `confirmed()`, `notCancelled()` | Bookings that hold their slot; bookings shown in a planning |
+| `overlapping(from, to)` | Periods crossing `[from, to)`; two periods that only touch do not overlap, like in `no_overlap` |
+| `startingIn(from, to)` | Rows starting in `[from, to)` |
+| `confirmedOverlapping(from, to, { exceptId })` | Confirmed bookings crossing `[from, to)`, except an optional booking |
+
 The backend tests need the PostgreSQL container to be running. They use a separate `padelpass_test` database, created and migrated automatically, so they never touch the development data.
 
 ### Inspect the database with psql
