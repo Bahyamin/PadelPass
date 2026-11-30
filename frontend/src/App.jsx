@@ -11,6 +11,7 @@ import ChangeBooking from './pages/ChangeBooking.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import MyBookings from './pages/MyBookings.jsx';
+import PickUpEquipment from './pages/PickUpEquipment.jsx';
 import Planning from './pages/Planning.jsx';
 import Profile from './pages/Profile.jsx';
 import Register from './pages/Register.jsx';
@@ -100,6 +101,14 @@ export default function App() {
         element={
           <RequireAuth roles={STAFF}>
             <BookingDetails />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/staff/bookings/:id/pick-up"
+        element={
+          <RequireAuth roles={STAFF}>
+            <PickUpEquipment />
           </RequireAuth>
         }
       />

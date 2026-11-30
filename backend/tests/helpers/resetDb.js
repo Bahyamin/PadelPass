@@ -21,5 +21,6 @@ export async function clearBookings() {
   await bookingEmailsService.settle();
   await prisma.notification.deleteMany();
   await prisma.bookingEquipment.deleteMany();
+  await prisma.rental.deleteMany();
   await prisma.booking.deleteMany();
 }

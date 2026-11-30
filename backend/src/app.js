@@ -11,6 +11,7 @@ import healthRoutes from './modules/health/health.routes.js';
 import courtsRoutes from './modules/courts/courts.routes.js';
 import equipmentRoutes from './modules/equipment/equipment.routes.js';
 import planningRoutes from './modules/planning/planning.routes.js';
+import rentalsRoutes from './modules/rentals/rentals.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
 
 const app = express();
@@ -31,6 +32,7 @@ app.use('/api/users', usersRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/admin', adminCourtsRoutes);
 app.use('/api/staff', planningRoutes);
+app.use('/api/staff', rentalsRoutes);
 
 app.use('/api', notFound);
 app.use(errorHandler);
