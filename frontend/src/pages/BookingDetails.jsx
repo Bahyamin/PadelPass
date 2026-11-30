@@ -31,6 +31,7 @@ export default function BookingDetails() {
   const { id } = useParams();
   const [booking, setBooking] = useState(null);
   const [error, setError] = useState('');
+  const [paymentError, setPaymentError] = useState('');
 
   useEffect(() => {
     fetch(`/api/bookings/${id}`)
@@ -41,6 +42,22 @@ export default function BookingDetails() {
       })
       .catch(() => setError('Could not reach the server, try again later'));
   }, [id]);
+
+  // FR-29: the payment status becomes PAID; the API records who did it and
+  // when, and sends back the booking with its payment.
+  async function markAsPaid() {
+    setPaymentError('');
+    try {
+      const res = await fetch(`/api/staff/bookings/${id}/payment`, {
+        method: 'POST',
+      });
+      const data = await res.json();
+      if (res.ok) setBooking(data);
+      else setPaymentError(data.error.message);
+    } catch {
+      setPaymentError('Could not reach the server, try again later');
+    }
+  }
 
   if (!booking) {
     return (
@@ -86,6 +103,24 @@ export default function BookingDetails() {
           Payment:{' '}
           {PAYMENT_LABELS[booking.paymentStatus] ?? booking.paymentStatus}
         </p>
+        {booking.payment && (
+          <p>
+            {`Paid ${booking.payment.amount} EUR on ` +
+              `${showTime(booking.payment.paidAt)}, recorded by ` +
+              booking.payment.paidBy}
+          </p>
+        )}
+        {booking.paymentStatus === 'UNPAID' &&
+          booking.status !== 'CANCELLED' && (
+            <p>
+              Amount due (court, equipment and damage fees):{' '}
+              <strong>{booking.totalPrice} EUR</strong>{' '}
+              <button type="button" onClick={markAsPaid}>
+                Mark as paid
+              </button>
+            </p>
+          )}
+        {paymentError && <p role="alert">{paymentError}</p>}
         <p>
           <Link to={`/bookings/${booking.id}/change`}>
             Change or cancel this booking

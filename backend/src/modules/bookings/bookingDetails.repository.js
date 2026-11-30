@@ -29,4 +29,14 @@ export const bookingDetailsRepository = {
       },
     });
   },
+
+  // The audit line of the payment (FR-29): who marked the booking as paid,
+  // and when.
+  findPayment(bookingId) {
+    return prisma.auditLog.findFirst({
+      where: { entity: 'bookings', entityId: bookingId, action: 'PAY' },
+      orderBy: { id: 'desc' },
+      include: { user: { select: { firstName: true, lastName: true } } },
+    });
+  },
 };

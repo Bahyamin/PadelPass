@@ -274,6 +274,12 @@ Equipment already reserved keeps its price; a new type gets the rental price of 
 
 The player of the booking, or staff (SDD 5.1), gets the booking with its prices and equipment, the `player` (`id`, `firstName`, `lastName`, `email`, `phone`) or the `guest` (`name`, `phone`) of a booking made by staff, and the `rentals`: the items handed out (`code`, `typeName`, `pickedUpAt`, `returnedAt`, `returnCondition`). Another player's booking answers `404 BOOKING_NOT_FOUND`, like an unknown one.
 
+### POST /api/staff/bookings/:id/payment — mark a booking as paid (staff)
+
+The front desk records the payment of a booking (FR-29). The amount due is the court price + the rental prices + the damage fees (`totalPrice` of the booking). The payment status becomes `PAID`, and a line in `audit_logs` (`action: "PAY"`, `entity: "bookings"`, `details: { amount }`) records who did it and when. The answer is the booking details (`GET /api/bookings/:id`), which now include `payment: { amount, paidAt, paidBy }` (`null` while unpaid).
+
+Refusals: `409 ALREADY_PAID`, `409 BOOKING_NOT_ACTIVE` (cancelled booking), `404 BOOKING_NOT_FOUND`. The booking row is locked during the change (`SELECT ... FOR UPDATE`): two desks cannot both mark it. In the front end, the "Booking" section of the booking details shows the amount due and a "Mark as paid" button, then who recorded the payment and when.
+
 ### GET /api/staff/planning?date=YYYY-MM-DD — daily planning (staff)
 
 For the front desk (FR-27, AC-16): any day, past or future (today without `date`). The answer gives the `slots` of the timeline (30 minutes, from the opening to the closing time, widened to a booking outside them) and each court with its `closures` of the day and its `bookings`: `start`, `end`, `player` (name of the player or of the guest, with `isGuest`), `phone`, `equipment`, `paymentStatus` and `totalPrice`. Cancelled bookings are not shown; an inactive court only appears if it still has a booking that day. `400` for a wrong date.
