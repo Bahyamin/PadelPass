@@ -71,6 +71,7 @@ All variables live in `backend/.env`, created from `backend/.env.example`. Never
 | `SEED_ADMIN_PASSWORD` | Password of the admin account created by the seed |
 | `SEED_STAFF_PASSWORD` | Password of the staff account created by the seed |
 | `TEST_DATABASE_URL` | Optional. Database of the backend tests (default: `padelpass_test` on the local PostgreSQL) |
+| `SLOW_QUERY_MS` | Optional. A database query slower than this is logged as `[slow query]` (default `500`) |
 
 ## API
 
@@ -308,6 +309,11 @@ PostgreSQL 16 runs in Docker (`docker-compose.yml`), on port **5433** of your ma
 | `npx prisma migrate dev` | Apply the migrations (and create a new one after a schema change) |
 | `npx prisma db seed` | Insert the starting data; safe to run several times |
 | `npx prisma studio` | Browse the data in a web UI |
+
+**Prisma middleware** (`src/config/prismaMiddleware.js`), the equivalent of Mongoose `pre` and `post` hooks, runs around every query of the shared client (`src/config/db.js`):
+
+- **Emails in lowercase**: before any query on `User` or `LoginAttempt`, the email of `data`, `where`, `create` and `update` is trimmed and lowercased. Whatever code writes or looks up a user (the API, the seed, a future page), the database only holds lowercase emails, and the unique index refuses `ADA@example.com` when `ada@example.com` exists.
+- **Slow queries**: the time of every query is measured, and a query slower than `SLOW_QUERY_MS` (500 ms by default) is logged, e.g. `[slow query] Booking.findMany took 640 ms`.
 
 The seed creates 4 courts, opening hours 08:00-23:00 every day, peak (40 €/h) and off-peak (28 €/h) pricing rules, the booking parameters (3 active bookings, 14-day window, 24 h cancellation deadline), 3 equipment types with 24 items, and two accounts: `admin@padelbook.local` and `staff@padelbook.local`.
 
