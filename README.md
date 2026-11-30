@@ -176,6 +176,20 @@ Every route needs an `ADMIN` login (`401` / `403` otherwise) and each change is 
 
 A closure shows the court `CLOSED` in the grid during the period, and refuses new bookings (`409 COURT_CLOSED`). In the same transaction, the confirmed bookings of the court that overlap it are cancelled, and each player gets the cancellation email (`BOOKING_CANCELLATION` in `notifications`, after the commit). The page `/admin/courts` of the front end ("Courts and closures" on the home page, for administrators) does all of this.
 
+### Equipment inventory — `/api/admin/equipment-types`, `/api/admin/equipment-items` (equipment manager)
+
+The equipment manager (and the administrator) manages the equipment types and their items (FR-26, UC-13).
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `GET /equipment-types` | | every type, active or not, with its items (`code`, `status`) |
+| `POST /equipment-types` | `{ "name": "Racket", "category": "RACKET", "rentalPrice": 4, "damageFee": 60 }` | `201`, the type |
+| `PATCH /equipment-types/:id` | any of these fields | the type |
+| `POST /equipment-items` | `{ "typeId": 1, "code": "RKT-09" }` (code put in upper case) | `201`, the item, `AVAILABLE` |
+| `PATCH /equipment-items/:id` | `{ "status": "MAINTENANCE" }`: `AVAILABLE`, `MAINTENANCE`, `DAMAGED` or `LOST` | the item |
+
+Refusals: `409 EQUIPMENT_TYPE_NAME_TAKEN`, `409 ITEM_CODE_TAKEN`, `404 EQUIPMENT_TYPE_NOT_FOUND`, `404 ITEM_NOT_FOUND`, `409 ITEM_RENTED` (a rented item changes status at its return). An item counts in the stock of its type while it is `AVAILABLE` or `RENTED`: adding an item increases the available quantity of its type (AC-18), and `MAINTENANCE`, `DAMAGED` or `LOST` takes it out. The router is mounted before the admin router in `app.js`, which refuses every role but `ADMIN`. In the front end, "Equipment inventory" (home page) opens `/admin/equipment`.
+
 ### GET /api/courts — list the active courts (public)
 
 Returns `[{ "id", "name", "type" }]`.

@@ -9,6 +9,7 @@ import bookingsRoutes from './modules/bookings/bookings.routes.js';
 import myBookingsRoutes from './modules/bookings/myBookings.routes.js';
 import healthRoutes from './modules/health/health.routes.js';
 import courtsRoutes from './modules/courts/courts.routes.js';
+import inventoryRoutes from './modules/equipment/inventory.routes.js';
 import equipmentRoutes from './modules/equipment/equipment.routes.js';
 import planningRoutes from './modules/planning/planning.routes.js';
 import rentalsRoutes from './modules/rentals/rentals.routes.js';
@@ -29,6 +30,8 @@ app.use('/api', myBookingsRoutes);
 // After myBookingsRoutes: GET /bookings/me must not be read as /bookings/:id.
 app.use('/api', bookingDetailsRoutes);
 app.use('/api/users', usersRoutes);
+// Before adminRoutes, which refuses every role but ADMIN on /api/admin.
+app.use('/api/admin', inventoryRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/admin', adminCourtsRoutes);
 app.use('/api/staff', planningRoutes);
