@@ -1,10 +1,15 @@
 import { prisma } from '../../config/db.js';
+import {
+  active,
+  confirmedOverlapping,
+  overlapping,
+} from '../../utils/queryHelpers.js';
 
 // Database queries of the courts module. Only this layer talks to Prisma.
 export const courtsRepository = {
   findActiveCourts() {
     return prisma.court.findMany({
-      where: { isActive: true },
+      where: active(),
       select: { id: true, name: true, type: true },
       orderBy: { id: 'asc' },
     });
@@ -22,18 +27,14 @@ export const courtsRepository = {
   // Confirmed bookings that overlap [from, to): 1 query for the whole day.
   findConfirmedBookings(from, to) {
     return prisma.booking.findMany({
-      where: {
-        status: 'CONFIRMED',
-        startTime: { lt: to },
-        endTime: { gt: from },
-      },
+      where: confirmedOverlapping(from, to),
       select: { courtId: true, startTime: true, endTime: true },
     });
   },
 
   findClosures(from, to) {
     return prisma.courtClosure.findMany({
-      where: { startTime: { lt: to }, endTime: { gt: from } },
+      where: overlapping(from, to),
       select: { courtId: true, startTime: true, endTime: true },
     });
   },

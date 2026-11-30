@@ -1,4 +1,5 @@
 import { prisma } from '../../config/db.js';
+import { active, confirmed } from '../../utils/queryHelpers.js';
 
 // Type of the reminder rows in the notifications table.
 export const REMINDER_TYPE = 'BOOKING_REMINDER';
@@ -11,9 +12,9 @@ export const remindersRepository = {
   findBookingsToRemind(from, to) {
     return prisma.booking.findMany({
       where: {
-        status: 'CONFIRMED',
+        ...confirmed(),
         startTime: { gte: from, lte: to },
-        user: { isActive: true },
+        user: active(),
         notifications: { none: { type: REMINDER_TYPE, status: 'SENT' } },
       },
       include: { user: true, court: { select: { name: true } } },

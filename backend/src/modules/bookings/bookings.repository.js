@@ -1,5 +1,10 @@
 import { prisma } from '../../config/db.js';
 import {
+  confirmed,
+  confirmedOverlapping,
+  overlapping,
+} from '../../utils/queryHelpers.js';
+import {
   readEquipmentStock,
   WITH_EQUIPMENT,
 } from './bookingEquipment.repository.js';
@@ -40,7 +45,7 @@ export const bookingsRepository = {
   // A closure of the court that overlaps [from, to), if any.
   findClosure(courtId, from, to) {
     return prisma.courtClosure.findFirst({
-      where: { courtId, startTime: { lt: to }, endTime: { gt: from } },
+      where: { courtId, ...overlapping(from, to) },
     });
   },
 
@@ -51,10 +56,7 @@ export const bookingsRepository = {
     return prisma.booking.findFirst({
       where: {
         courtId,
-        status: 'CONFIRMED',
-        startTime: { lt: to },
-        endTime: { gt: from },
-        ...(ignoredBookingId && { id: { not: ignoredBookingId } }),
+        ...confirmedOverlapping(from, to, { exceptId: ignoredBookingId }),
       },
       select: { id: true },
     });
@@ -76,7 +78,7 @@ export const bookingsRepository = {
       const active = await tx.booking.findMany({
         where: {
           userId: data.userId,
-          status: 'CONFIRMED',
+          ...confirmed(),
           startTime: { gt: now },
         },
         include: { court: { select: { name: true } } },
@@ -160,7 +162,7 @@ export const bookingsRepository = {
   cancel(bookingId, userId) {
     return prisma.$transaction(async (tx) => {
       const { count } = await tx.booking.updateMany({
-        where: { id: bookingId, status: 'CONFIRMED' },
+        where: { id: bookingId, ...confirmed() },
         data: { status: 'CANCELLED' },
       });
       if (count === 0) return null;
