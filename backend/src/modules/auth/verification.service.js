@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { prisma } from '../../config/db.js';
 import { config } from '../../config/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { notificationsService } from '../notifications/notifications.service.js';
 import { usersRepository } from '../users/users.repository.js';
+import { verificationRepository } from './verification.repository.js';
 
 // Only the hash goes to the database; the raw token only exists in the email.
 const hash = (token) => createHash('sha256').update(token).digest('hex');
@@ -17,15 +17,11 @@ export const verificationService = {
   // Creates a link valid 48 hours and emails it to the user.
   async sendLink(user, now = new Date()) {
     const token = randomBytes(32).toString('hex');
-    await prisma.emailVerificationToken.create({
-      data: {
-        userId: user.id,
-        tokenHash: hash(token),
-        expiresAt: new Date(
-          now.getTime() + config.verificationLinkHours * 60 * 60 * 1000,
-        ),
-      },
-    });
+    await verificationRepository.createToken(
+      user.id,
+      hash(token),
+      new Date(now.getTime() + config.verificationLinkHours * 60 * 60 * 1000),
+    );
 
     const link = `${config.appUrl}/verify-email?token=${token}`;
     return notificationsService.send({
@@ -48,9 +44,7 @@ export const verificationService = {
   async verify(token, now = new Date()) {
     const record =
       typeof token === 'string' && token
-        ? await prisma.emailVerificationToken.findUnique({
-            where: { tokenHash: hash(token) },
-          })
+        ? await verificationRepository.findByTokenHash(hash(token))
         : null;
 
     if (!record || record.usedAt) {
@@ -67,16 +61,7 @@ export const verificationService = {
     }
 
     // Both changes or none: the account is verified and the link used once.
-    await prisma.$transaction([
-      prisma.user.update({
-        where: { id: record.userId },
-        data: { isVerified: true },
-      }),
-      prisma.emailVerificationToken.update({
-        where: { id: record.id },
-        data: { usedAt: now },
-      }),
-    ]);
+    await verificationRepository.verifyAccount(record.id, record.userId, now);
   },
 
   // Sends a new link if the account exists and is not verified yet. The caller

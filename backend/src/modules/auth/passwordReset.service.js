@@ -1,10 +1,10 @@
 import bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'node:crypto';
-import { prisma } from '../../config/db.js';
 import { config } from '../../config/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { notificationsService } from '../notifications/notifications.service.js';
 import { usersRepository } from '../users/users.repository.js';
+import { passwordResetRepository } from './passwordReset.repository.js';
 
 // bcrypt cost from the SDD, section 8 (the same as the registration).
 const BCRYPT_COST = 12;
@@ -29,19 +29,12 @@ export const passwordResetService = {
     if (!user || !user.isActive) return;
 
     const token = randomBytes(32).toString('hex');
-    await prisma.$transaction([
-      prisma.passwordResetToken.updateMany({
-        where: { userId: user.id, usedAt: null },
-        data: { usedAt: now },
-      }),
-      prisma.passwordResetToken.create({
-        data: {
-          userId: user.id,
-          tokenHash: hash(token),
-          expiresAt: new Date(now.getTime() + config.resetLinkMinutes * 60000),
-        },
-      }),
-    ]);
+    await passwordResetRepository.replaceToken(
+      user.id,
+      hash(token),
+      new Date(now.getTime() + config.resetLinkMinutes * 60000),
+      now,
+    );
 
     const link = `${config.appUrl}/reset-password?token=${token}`;
     const minutes = config.resetLinkMinutes;
@@ -67,10 +60,7 @@ export const passwordResetService = {
   // same time), the session version is increased (every open session ends),
   // and a login lock of the email is lifted.
   async reset(token, password, now = new Date()) {
-    const record = await prisma.passwordResetToken.findUnique({
-      where: { tokenHash: hash(token) },
-      include: { user: true },
-    });
+    const record = await passwordResetRepository.findByTokenHash(hash(token));
     if (!record || record.usedAt || !record.user.isActive) {
       throw invalidLink();
     }
@@ -82,17 +72,13 @@ export const passwordResetService = {
     }
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
-    await prisma.$transaction(async (tx) => {
-      const { count } = await tx.passwordResetToken.updateMany({
-        where: { id: record.id, usedAt: null },
-        data: { usedAt: now },
-      });
-      if (count === 0) throw invalidLink();
-      await tx.user.update({
-        where: { id: record.userId },
-        data: { passwordHash, sessionVersion: { increment: 1 } },
-      });
-      await tx.loginAttempt.deleteMany({ where: { email: record.user.email } });
+    const done = await passwordResetRepository.resetPassword({
+      tokenId: record.id,
+      userId: record.userId,
+      email: record.user.email,
+      passwordHash,
+      now,
     });
+    if (!done) throw invalidLink();
   },
 };
