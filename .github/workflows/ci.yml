@@ -37,7 +37,8 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm test
+      # Runs the tests and fails below 80 % coverage (backend/vitest.config.js).
+      - run: npm run test:coverage
 
   frontend:
     runs-on: ubuntu-latest
@@ -53,4 +54,5 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm test
+      # Runs the tests and fails below 80 % coverage (frontend/vite.config.js).
+      - run: npm run test:coverage

@@ -52,6 +52,8 @@ npm run dev                            # starts the backend and the frontend tog
 - Frontend: http://localhost:5173
 - Backend: http://localhost:3000
 
+The backend checks the database before it accepts requests: its terminal shows `Connected to PostgreSQL: padelpass`, then `Backend listening on http://localhost:3000`. If PostgreSQL cannot be reached (Docker stopped, wrong `DATABASE_URL`), it stops at once with a message saying what to check.
+
 Open the frontend: the page calls `GET /api/health` and displays `OK` when the backend is reachable. In development, Vite forwards every `/api` request to the backend, so the browser only talks to one origin.
 
 ### Environment variables
@@ -313,6 +315,37 @@ Integrity rules of the SDD (section 4.2) are enforced by PostgreSQL itself, in t
 
 The backend tests need the PostgreSQL container to be running. They use a separate `padelpass_test` database, created and migrated automatically, so they never touch the development data.
 
+### Inspect the database with psql
+
+`psql`, the PostgreSQL shell, is already inside the container: nothing to install. From the root:
+
+```bash
+docker compose exec db psql -U padelpass padelpass
+```
+
+| Command | Description |
+| --- | --- |
+| `\l` | List the databases (`padelpass`, and `padelpass_test` once the tests ran) |
+| `\dt` | List the tables |
+| `\d bookings` | Columns, indexes and constraints of a table (e.g. `no_overlap`) |
+| `SELECT count(*) FROM courts;` | Count the rows of a table |
+| `SELECT id, name, is_active FROM courts;` | Read rows (columns use `snake_case`) |
+| `\q` | Quit |
+
+### Why PostgreSQL and not MongoDB
+
+Lab 7 of the course uses MongoDB Atlas and Mongoose. PadelPass keeps PostgreSQL, chosen in the SDD (sections 3.2 and 4.2), because two rules depend on it: the `no_overlap` exclusion constraint makes the database itself refuse two overlapping bookings, and the stock of equipment is checked inside transactions with row locks (`SELECT ... FOR UPDATE`). The concepts of the lab map to the project as follows:
+
+| Lab 7 (MongoDB) | PadelPass (PostgreSQL) |
+| --- | --- |
+| Atlas cluster, `MONGO_URI` | PostgreSQL in Docker, `DATABASE_URL` |
+| `connectToDb()`, `Connected to MongoDB: <db>` | `src/config/connection.js`, `Connected to PostgreSQL: <db>` |
+| `mongosh` | `psql` (above) |
+| Mongoose schema and model | Prisma schema (`prisma/schema.prisma`) |
+| Model, controller, routes | `modules/<name>/`: routes, controller, service, repository |
+
+Only the repositories talk to the database, so moving to MongoDB would mean rewriting the repositories and the test helpers, not the controllers, the services or the routes.
+
 ## Scheduled jobs
 
 When the backend starts (`npm run dev` or `npm start`), `server.js` also starts a job with node-cron (`src/jobs/reminders.job.js`), every 15 minutes, Paris time:
@@ -323,18 +356,19 @@ The tests never start the job: they use `app.js`, and only `server.js` starts it
 
 ## Scripts (from the root)
 
-| Command          | Description                                 |
-| ---------------- | ------------------------------------------- |
-| `npm run dev`    | Start backend and frontend                  |
-| `npm run lint`   | ESLint + Prettier check on both apps        |
-| `npm test`       | Vitest on both apps (Supertest for the API) |
-| `npm run format` | Format both apps with Prettier              |
+| Command                 | Description                                     |
+| ----------------------- | ----------------------------------------------- |
+| `npm run dev`           | Start backend and frontend                      |
+| `npm run lint`          | ESLint + Prettier check on both apps            |
+| `npm test`              | Vitest on both apps (Supertest for the API)     |
+| `npm run test:coverage` | The tests with their coverage; fails below 80 % |
+| `npm run format`        | Format both apps with Prettier                  |
 
-The same `dev`, `lint`, `test` and `format` scripts exist inside `/backend` and `/frontend`.
+The same `dev`, `lint`, `test`, `test:coverage` and `format` scripts exist inside `/backend` and `/frontend`. `test:coverage` prints a table per file and writes a browsable report in `backend/coverage/index.html` and `frontend/coverage/index.html` (not committed).
 
 ## Continuous integration
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request, and on `main` after each merge. Two jobs run in parallel, one per app: `npm ci`, `npm run lint`, `npm test`. The backend job starts a PostgreSQL service container for the API tests. A pull request can only be merged when both checks are green.
+GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request, and on `main` after each merge. Two jobs run in parallel, one per app: `npm ci`, `npm run lint`, `npm run test:coverage`. A job fails when a test fails or when the coverage of lines, branches, functions or statements goes below 80 %. The backend job starts a PostgreSQL service container for the API tests. A pull request can only be merged when both checks are green.
 
 ## Git workflow
 

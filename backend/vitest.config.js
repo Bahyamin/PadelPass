@@ -11,5 +11,14 @@ export default defineConfig({
     globalSetup: './tests/globalSetup.js',
     // Test files share one database, so they run one after the other.
     fileParallelism: false,
+    // npm run test:coverage: below 80 % the command (and the CI) fails.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      // server.js only starts the app; the tests use app.js.
+      exclude: ['src/server.js'],
+      reporter: ['text', 'html'],
+      thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
+    },
   },
 });
