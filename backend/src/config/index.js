@@ -41,4 +41,7 @@ export const config = {
   // UC-06 A1: shown to a player who can no longer change or cancel a booking
   // online (less than 24 hours before its start).
   clubPhone: process.env.CLUB_PHONE || '01 23 45 67 89',
+
+  // Lab 7: a database query slower than this is logged as "[slow query]".
+  slowQueryMs: Number(process.env.SLOW_QUERY_MS) || 500,
 };
