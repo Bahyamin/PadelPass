@@ -302,6 +302,14 @@ The front desk records the items handed out for a booking (FR-20, BR-10, UC-10).
 
 Refusals, nothing saved: `404 ITEM_NOT_FOUND` (unknown code), `409 ITEM_NOT_AVAILABLE` (item not `AVAILABLE`: rented, damaged, in maintenance or lost), `409 ITEM_NOT_RESERVED` (type not reserved by the booking), `409 TOO_MANY_ITEMS` (more than the quantity reserved minus the items already handed out), `409 BOOKING_NOT_ACTIVE`. The booking row and the chosen items are locked during the check (`SELECT ... FOR UPDATE`), so two desks cannot hand out the same item. In the front end, the booking details page links to "Record the pick-up" (`/staff/bookings/:id/pick-up`): one checkbox per item code, only the available ones can be ticked.
 
+### Equipment return — `POST /api/staff/bookings/:id/return` (staff)
+
+The front desk records the return and the condition of each item handed out (FR-21, FR-22, UC-11, AC-10).
+
+Body: `{ "items": [{ "rentalId": 3, "condition": "OK" }, { "rentalId": 4, "condition": "DAMAGED" }] }`, with `OK`, `DAMAGED` or `MISSING` (the `rentalId` are the `rentals[].id` of `GET /api/bookings/:id`). Each rental gets its return time, its condition and the fee charged. An `OK` item becomes `AVAILABLE`; a `DAMAGED` item becomes `DAMAGED` and a `MISSING` item `LOST`, and the damage fee of its type is added to the `fees_total` of the booking: the incident is recorded on the booking of the player, and the amount due goes up. The answer is the booking details.
+
+Refusals, nothing saved: `404 RENTAL_NOT_FOUND` (not an item handed out for this booking), `409 ALREADY_RETURNED`, `404 BOOKING_NOT_FOUND`. The booking row is locked during the return (`SELECT ... FOR UPDATE`): an item cannot be returned twice. In the front end, the booking details page links to "Record the return" (`/staff/bookings/:id/return`): one choice OK / Damaged / Missing per item, then "Validate the return".
+
 ## Database
 
 PostgreSQL 16 runs in Docker (`docker-compose.yml`), on port **5433** of your machine so it does not clash with a locally installed PostgreSQL. The schema is managed with Prisma (`backend/prisma/schema.prisma`) and follows the SDD, section 4.1: `users`, `courts`, `court_closures`, `opening_hours`, `pricing_rules`, `settings`, `bookings`, `booking_equipment`, `equipment_types`, `equipment_items`, `rentals`, `notifications`, `audit_logs`.
