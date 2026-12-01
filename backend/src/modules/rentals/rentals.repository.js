@@ -73,4 +73,44 @@ export const rentalsRepository = {
       return this.findBooking(bookingId, tx);
     });
   },
+
+  // Records the return in one transaction (FR-21, FR-22). The booking row is
+  // locked first: two desks returning the items of the same booking run one
+  // after the other, and the second one sees them already returned.
+  // check(rentals) gives { lines, feesTotal }, or throws. Each rental gets
+  // its return time, condition and fee; each item its new status; the fees
+  // are added to the booking. Returns false if the booking does not exist.
+  returnItems(bookingId, now, check) {
+    return prisma.$transaction(async (tx) => {
+      const [row] =
+        await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${bookingId} FOR UPDATE`;
+      if (!row) return false;
+
+      const rentals = await tx.rental.findMany({
+        where: { bookingId },
+        include: { item: { include: { type: true } } },
+      });
+      const { lines, feesTotal } = check(rentals);
+
+      for (const line of lines) {
+        await tx.rental.update({
+          where: { id: line.rentalId },
+          data: {
+            returnedAt: now,
+            returnCondition: line.condition,
+            feeCharged: line.fee,
+          },
+        });
+        await tx.equipmentItem.update({
+          where: { id: line.itemId },
+          data: { status: line.itemStatus },
+        });
+      }
+      await tx.booking.update({
+        where: { id: bookingId },
+        data: { feesTotal: { increment: feesTotal } },
+      });
+      return true;
+    });
+  },
 };
