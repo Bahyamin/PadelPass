@@ -313,7 +313,7 @@ describe('court management (/api/admin/courts)', () => {
       expect(refused.body.error.code).toBe('COURT_CLOSED');
     });
 
-    it('cancels the bookings during the closure and sends their players the cancellation email', async () => {
+    it('cancels the bookings during the closure and sends their players the closure notice', async () => {
       const during = await booking(court1, day, '11:00', '12:00');
       const guest = await booking(court1, day, '09:30', '10:30', {
         userId: null,
@@ -354,12 +354,16 @@ describe('court management (/api/admin/courts)', () => {
       expect(sendMock).toHaveBeenCalledTimes(1);
       const email = sendMock.mock.calls[0][0];
       expect(email.to).toBe('ada@example.com');
-      expect(email.subject).toBe('Annulation de votre réservation');
+      expect(email.subject).toBe(
+        'Fermeture de votre terrain : réservation annulée',
+      );
+      expect(email.text).toContain('Motif de la fermeture : Net replacement');
+      expect(email.text).toContain(`${config.appUrl}/book`);
       const logged = await prisma.notification.findFirst({
         where: { bookingId: during.id },
       });
       expect(logged).toMatchObject({
-        type: 'BOOKING_CANCELLATION',
+        type: 'COURT_CLOSURE',
         status: 'SENT',
       });
       const log = await prisma.auditLog.findFirst({
