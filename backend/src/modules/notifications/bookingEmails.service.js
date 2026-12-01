@@ -9,7 +9,9 @@ import {
 import { notificationsService } from './notifications.service.js';
 
 // FR-30, AC-12: an email to the player when a booking is created, changed or
-// cancelled. Type of each email in the notifications table, and its wording.
+// cancelled. FR-32, AC-17: its own email when the booking is cancelled because
+// the court is closed. Type of each email in the notifications table, and its
+// wording.
 export const BOOKING_EMAILS = {
   CREATED: {
     type: 'BOOKING_CONFIRMATION',
@@ -25,15 +27,28 @@ export const BOOKING_EMAILS = {
     type: 'BOOKING_CANCELLATION',
     subject: 'Annulation de votre réservation',
     intro: 'Votre réservation a été annulée.',
+    outro: 'Nous espérons vous revoir bientôt sur nos terrains.',
+  },
+  COURT_CLOSED: {
+    type: 'COURT_CLOSURE',
+    subject: 'Fermeture de votre terrain : réservation annulée',
+    intro:
+      'Votre terrain sera fermé pendant votre réservation, qui a donc été annulée.',
+    outro:
+      'Veuillez nous excuser pour ce désagrément. Vous pouvez réserver un autre créneau.',
+    link: { label: 'Réserver un autre créneau', path: '/book' },
   },
 };
 
+const DEFAULT_OUTRO = 'Le paiement se fait au club. À bientôt sur le terrain !';
+
 const MINUTE = 60 * 1000;
 
-// Content of the email of a booking: date, time, court, equipment and price.
+// Content of the email of a booking: date, time, court, equipment and price,
+// and the reason of the closure when the court is closed.
 // Pure function (booking loaded with user, court and equipment), easy to test.
-export function bookingEmail(event, booking) {
-  const { subject, intro } = BOOKING_EMAILS[event];
+export function bookingEmail(event, booking, { reason } = {}) {
+  const { subject, intro, outro, link } = BOOKING_EMAILS[event];
   const minutes = Math.round((booking.endTime - booking.startTime) / MINUTE);
   const equipmentCents = booking.equipment.reduce(
     (sum, e) => sum + e.quantity * Math.round(Number(e.unitPrice) * 100),
@@ -65,11 +80,10 @@ export function bookingEmail(event, booking) {
       ['Terrain', booking.court.name],
       ['Équipement', equipment],
       ['Prix', price],
+      ...(reason ? [['Motif de la fermeture', reason]] : []),
     ],
-    outro:
-      event === 'CANCELLED'
-        ? 'Nous espérons vous revoir bientôt sur nos terrains.'
-        : 'Le paiement se fait au club. À bientôt sur le terrain !',
+    outro: outro ?? DEFAULT_OUTRO,
+    link: link && { label: link.label, url: `${config.appUrl}${link.path}` },
   });
 }
 
@@ -77,10 +91,11 @@ export function bookingEmail(event, booking) {
 const pending = new Set();
 
 export const bookingEmailsService = {
-  // Sends the email of a booking event (CREATED, UPDATED or CANCELLED) and
-  // logs it in notifications, with 3 retries. Guest bookings have no account,
-  // so no email. Returns true when the email was sent.
-  async send(event, bookingId) {
+  // Sends the email of a booking event (CREATED, UPDATED, CANCELLED, or
+  // COURT_CLOSED with { reason }) and logs it in notifications, with 3 retries.
+  // Guest bookings have no account, so no email. Returns true when the email
+  // was sent.
+  async send(event, bookingId, details) {
     const booking = await bookingEmailsRepository.findBooking(bookingId);
     if (!booking?.user) return false;
     return notificationsService.send({
@@ -88,15 +103,15 @@ export const bookingEmailsService = {
       type: BOOKING_EMAILS[event].type,
       bookingId: booking.id,
       retries: config.email.retries,
-      ...bookingEmail(event, booking),
+      ...bookingEmail(event, booking, details),
     });
   },
 
   // Starts sending without waiting (SDD 6.2: asynchronous, after the commit),
   // so the player gets the answer at once, even while the provider is retried.
   // An error is logged, never thrown: the booking is already saved.
-  notify(event, bookingId) {
-    const sending = this.send(event, bookingId)
+  notify(event, bookingId, details) {
+    const sending = this.send(event, bookingId, details)
       .catch((err) => {
         console.error(
           `[notifications] ${event} email of booking ${bookingId} failed`,

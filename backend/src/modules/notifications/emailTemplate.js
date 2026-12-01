@@ -2,7 +2,8 @@ import { CLUB_TIME_ZONE } from '../../utils/time.js';
 
 // Common template of the emails sent to players (FR-30, SDD 3.3: French
 // templates). Every email has the same parts: a greeting, an introduction,
-// a list of details ("Date : ..."), a closing line and the club signature.
+// a list of details ("Date : ..."), a closing line, a link if there is one, and
+// the club signature.
 
 const SIGNATURE = "L'équipe PadelBook";
 
@@ -35,7 +36,16 @@ export const formatEuros = (amount) =>
 
 // Builds { subject, text, html } from the parts of the email.
 // details: [[label, value], ...], shown in this order.
-export function renderEmail({ subject, firstName, intro, details, outro }) {
+// link: { label, url }, optional: a clickable link in the HTML, the address in
+// the text.
+export function renderEmail({
+  subject,
+  firstName,
+  intro,
+  details,
+  outro,
+  link,
+}) {
   const text = [
     `Bonjour ${firstName},`,
     '',
@@ -44,6 +54,7 @@ export function renderEmail({ subject, firstName, intro, details, outro }) {
     ...details.map(([label, value]) => `${label} : ${value}`),
     '',
     outro,
+    ...(link ? ['', `${link.label} : ${link.url}`] : []),
     '',
     SIGNATURE,
   ].join('\n');
@@ -59,6 +70,9 @@ export function renderEmail({ subject, firstName, intro, details, outro }) {
     `<p>${escapeHtml(intro)}</p>` +
     `<ul>${rows}</ul>` +
     `<p>${escapeHtml(outro)}</p>` +
+    (link
+      ? `<p><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a></p>`
+      : '') +
     `<p>${escapeHtml(SIGNATURE)}</p>`;
 
   return { subject, text, html };
