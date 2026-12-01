@@ -55,6 +55,9 @@ const EQUIPMENT_MANAGER_ROUTES = [
 // Front desk ("Staff" access in the SDD): requireRole(STAFF), so staff,
 // equipment managers and administrators.
 const STAFF_ROUTES = [
+  // Booking on behalf of a player (FR-16)
+  ['GET', '/api/users?search=ada'],
+  ['POST', '/api/staff/bookings'],
   // Daily planning (FR-27)
   ['GET', `/api/staff/planning?date=${today}`],
   // Equipment pick-up (FR-20)
