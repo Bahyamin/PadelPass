@@ -3,6 +3,7 @@ import RequireAuth from './auth/RequireAuth.jsx';
 import { ADMIN, EQUIPMENT_MANAGER, STAFF } from './auth/roles.js';
 import AdminCourts from './pages/AdminCourts.jsx';
 import AdminSettings from './pages/AdminSettings.jsx';
+import AdminStaff from './pages/AdminStaff.jsx';
 import Availability from './pages/Availability.jsx';
 import BookCourt from './pages/BookCourt.jsx';
 import BookingDetails from './pages/BookingDetails.jsx';
@@ -94,6 +95,14 @@ export default function App() {
         element={
           <RequireAuth roles={ADMIN}>
             <AdminCourts />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/admin/staff"
+        element={
+          <RequireAuth roles={ADMIN}>
+            <AdminStaff />
           </RequireAuth>
         }
       />
