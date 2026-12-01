@@ -168,6 +168,18 @@ Every route needs an `ADMIN` login: `401` without login, `403 FORBIDDEN` for any
 
 The page `/admin/settings` of the front end (link "Club settings" on the home page, for administrators) edits all three.
 
+### Staff accounts — `/api/admin/staff` (administrator)
+
+The administrator creates, edits and deactivates the staff accounts (FR-06, BR-02, UC-16).
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `GET /staff` | | every account with the role `STAFF`, `EQUIPMENT_MANAGER` or `ADMIN`: `id`, `firstName`, `lastName`, `email`, `phone`, `role`, `isActive` |
+| `POST /staff` | `{ firstName, lastName, email, phone, password, role }`, with the rules of a registration | `201`, the account, verified at once |
+| `PATCH /staff/:id` | `{ "role": "EQUIPMENT_MANAGER" }` and/or `{ "isActive": false }` | the account |
+
+A deactivated account cannot log in, and a change of role or status ends the open sessions of the account (its session version goes up): the new role applies at the next login. Refusals: `409 EMAIL_ALREADY_USED`, `404 STAFF_NOT_FOUND` (unknown id or a player), `409 OWN_ACCOUNT` (an administrator cannot change or deactivate their own account, so the club always keeps one). The employee can change the first password with "Forgot password". In the front end, "Staff accounts" (home page, administrator only) opens `/admin/staff`.
+
 ### Courts and closures — `/api/admin/courts` (administrator)
 
 Every route needs an `ADMIN` login (`401` / `403` otherwise) and each change is written to `audit_logs` (FR-24, UC-14).
