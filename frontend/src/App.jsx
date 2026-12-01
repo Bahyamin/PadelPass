@@ -17,6 +17,7 @@ import Planning from './pages/Planning.jsx';
 import Profile from './pages/Profile.jsx';
 import Register from './pages/Register.jsx';
 import RentEquipment from './pages/RentEquipment.jsx';
+import StaffBooking from './pages/StaffBooking.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import VerifyEmail from './pages/VerifyEmail.jsx';
@@ -102,6 +103,14 @@ export default function App() {
         element={
           <RequireAuth roles={STAFF}>
             <Planning />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/staff/book"
+        element={
+          <RequireAuth roles={STAFF}>
+            <StaffBooking />
           </RequireAuth>
         }
       />
