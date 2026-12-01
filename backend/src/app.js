@@ -7,6 +7,7 @@ import authRoutes from './modules/auth/auth.routes.js';
 import bookingDetailsRoutes from './modules/bookings/bookingDetails.routes.js';
 import bookingsRoutes from './modules/bookings/bookings.routes.js';
 import myBookingsRoutes from './modules/bookings/myBookings.routes.js';
+import staffBookingsRoutes from './modules/bookings/staffBookings.routes.js';
 import healthRoutes from './modules/health/health.routes.js';
 import courtsRoutes from './modules/courts/courts.routes.js';
 import inventoryRoutes from './modules/equipment/inventory.routes.js';
@@ -27,6 +28,7 @@ app.use('/api/equipment', equipmentRoutes);
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api', bookingsRoutes);
+app.use('/api', staffBookingsRoutes);
 app.use('/api', myBookingsRoutes);
 // After myBookingsRoutes: GET /bookings/me must not be read as /bookings/:id.
 app.use('/api', bookingDetailsRoutes);
