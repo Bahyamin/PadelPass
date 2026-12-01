@@ -200,7 +200,7 @@ Every route needs an `ADMIN` login (`401` / `403` otherwise) and each change is 
 | `PATCH /api/admin/courts/:id` | Any of `name`, `type`, `isActive`. An inactive court leaves the grid and cannot be booked. `409 COURT_HAS_BOOKINGS` when deactivating a court that still has bookings to come: close it for the period first |
 | `POST /api/admin/courts/:id/closures` | `{ start, end, reason }`, club time as `"2026-11-30T08:00"`: `201` with the closure and the `cancelledBookings`. `400 CLOSURE_IN_PAST` if the period is over |
 
-A closure shows the court `CLOSED` in the grid during the period, and refuses new bookings (`409 COURT_CLOSED`). In the same transaction, the confirmed bookings of the court that overlap it are cancelled, and each player gets the cancellation email (`BOOKING_CANCELLATION` in `notifications`, after the commit). The page `/admin/courts` of the front end ("Courts and closures" on the home page, for administrators) does all of this.
+A closure shows the court `CLOSED` in the grid during the period, and refuses new bookings (`409 COURT_CLOSED`). In the same transaction, the confirmed bookings of the court that overlap it are cancelled, and each player gets the closure notice: the reason of the closure and a link to book again, `APP_URL/book` (FR-32, AC-17; `COURT_CLOSURE` in `notifications`, after the commit). Guest bookings have no account, so no email. The page `/admin/courts` of the front end ("Courts and closures" on the home page, for administrators) does all of this.
 
 ### Equipment inventory — `/api/admin/equipment-types`, `/api/admin/equipment-items` (equipment manager)
 
