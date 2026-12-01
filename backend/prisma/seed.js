@@ -69,7 +69,13 @@ function pricingRulesFor(dayOfWeek) {
 }
 
 // Every step is an upsert on a unique key, so the seed can be run several times.
+// With --if-empty (each deployment) it only fills a new database: what the
+// administrator renamed or deleted since does not come back.
 async function main() {
+  if (process.argv.includes('--if-empty') && (await prisma.user.count()) > 0) {
+    console.log('Database not empty, no starting data added');
+    return;
+  }
   for (const court of COURTS) {
     await prisma.court.upsert({
       where: { name: court.name },
@@ -147,8 +153,7 @@ async function main() {
       },
     });
   }
+  console.log('Seed done');
 }
 
-main()
-  .then(() => console.log('Seed done'))
-  .finally(() => prisma.$disconnect());
+main().finally(() => prisma.$disconnect());
