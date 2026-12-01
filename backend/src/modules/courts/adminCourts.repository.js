@@ -1,4 +1,5 @@
 import { prisma } from '../../config/db.js';
+import { confirmed, confirmedOverlapping } from '../../utils/queryHelpers.js';
 
 // One line in audit_logs for every change made by an administrator.
 const audit = (tx, userId, action, entity, entityId, details) =>
@@ -50,7 +51,7 @@ export const adminCourtsRepository = {
   // Confirmed bookings of the court that are not finished yet.
   countUpcomingBookings(courtId, now) {
     return prisma.booking.count({
-      where: { courtId, status: 'CONFIRMED', endTime: { gt: now } },
+      where: { courtId, ...confirmed(), endTime: { gt: now } },
     });
   },
 
@@ -64,11 +65,11 @@ export const adminCourtsRepository = {
       });
       // UPDATE ... RETURNING: only the bookings really cancelled here.
       const cancelled = await tx.booking.updateManyAndReturn({
+        // Overlapping the closure, from now on: a booking already finished
+        // stays as it was.
         where: {
           courtId,
-          status: 'CONFIRMED',
-          startTime: { lt: endTime },
-          endTime: { gt: startTime > now ? startTime : now },
+          ...confirmedOverlapping(startTime > now ? startTime : now, endTime),
         },
         data: { status: 'CANCELLED' },
         select: { id: true },

@@ -1,4 +1,5 @@
 import { prisma } from '../../config/db.js';
+import { active, confirmedOverlapping } from '../../utils/queryHelpers.js';
 import { IN_SERVICE_STATUSES } from './equipmentAvailability.js';
 
 // Turns the rows of a groupBy into { [typeId]: number }.
@@ -9,7 +10,7 @@ const byType = (rows, read) =>
 export const equipmentRepository = {
   findActiveTypes() {
     return prisma.equipmentType.findMany({
-      where: { isActive: true },
+      where: active(),
       select: { id: true, name: true, category: true, rentalPrice: true },
       orderBy: { id: 'asc' },
     });
@@ -29,13 +30,7 @@ export const equipmentRepository = {
   async sumReserved(from, to) {
     const rows = await prisma.bookingEquipment.groupBy({
       by: ['typeId'],
-      where: {
-        booking: {
-          status: 'CONFIRMED',
-          startTime: { lt: to },
-          endTime: { gt: from },
-        },
-      },
+      where: { booking: confirmedOverlapping(from, to) },
       _sum: { quantity: true },
     });
     return byType(rows, (row) => row._sum.quantity ?? 0);
