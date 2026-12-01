@@ -5,7 +5,8 @@ import { verificationService } from './verification.service.js';
 
 // httpOnly: JavaScript in the page cannot read the token (XSS protection).
 // sameSite strict: the browser does not send it from other sites (CSRF).
-const cookieOptions = {
+// Also used to clear the cookie when a player deletes their account.
+export const cookieOptions = {
   httpOnly: true,
   sameSite: 'strict',
   secure: config.isProduction,
