@@ -62,6 +62,8 @@ const STAFF_ROUTES = [
   ['POST', '/api/staff/bookings/1/pickup'],
   // Mark a booking as paid (FR-29)
   ['POST', '/api/staff/bookings/1/payment'],
+  // Equipment return (FR-21, FR-22)
+  ['POST', '/api/staff/bookings/1/return'],
 ];
 
 // Administrators only: requireRole(ADMIN).

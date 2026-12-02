@@ -11,4 +11,14 @@ export const rentalsController = {
       .status(201)
       .json(await rentalsService.pickUp(Number(req.params.id), req.body.codes));
   },
+
+  async returnItems(req, res) {
+    res.json(
+      await rentalsService.returnItems(
+        req.user,
+        Number(req.params.id),
+        req.body.items,
+      ),
+    );
+  },
 };

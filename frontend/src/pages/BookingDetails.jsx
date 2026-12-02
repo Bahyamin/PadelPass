@@ -172,6 +172,13 @@ export default function BookingDetails() {
             </Link>
           </p>
         )}
+        {booking.rentals.some((rental) => !rental.returnedAt) && (
+          <p>
+            <Link to={`/staff/bookings/${booking.id}/return`}>
+              Record the return
+            </Link>
+          </p>
+        )}
       </section>
 
       <p>

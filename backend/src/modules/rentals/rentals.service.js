@@ -1,8 +1,10 @@
 import { ConflictError, NotFoundError } from '../../utils/errors.js';
 import { clubToday } from '../../utils/time.js';
+import { bookingDetailsService } from '../bookings/bookingDetails.service.js';
 import { clubClock, toBookingView } from '../bookings/bookingEquipment.js';
 import { checkPickUp, pickUpState } from './pickup.js';
 import { rentalsRepository } from './rentals.repository.js';
+import { checkReturn } from './return.js';
 
 // "2026-11-25T18:02", in club time.
 const toLocal = (instant) => `${clubToday(instant)}T${clubClock(instant)}`;
@@ -53,7 +55,8 @@ async function toPickUpView(booking) {
   };
 }
 
-// Equipment pick-up at the front desk (FR-20, BR-10, UC-10).
+// Equipment pick-up and return at the front desk (FR-20 to FR-22, BR-10,
+// UC-10, UC-11).
 export const rentalsService = {
   // GET /api/staff/bookings/:id/pickup
   async get(bookingId) {
@@ -79,5 +82,25 @@ export const rentalsService = {
     );
     if (!updated) throw notActive();
     return toPickUpView(updated);
+  },
+
+  // POST /api/staff/bookings/:id/return: the condition of each item returned
+  // (FR-21, FR-22, UC-11). OK items are AVAILABLE again; damaged or missing
+  // items become DAMAGED or LOST and their damage fee is added to the
+  // booking, so it is charged to its player. Returns the booking details,
+  // with the return of each item and the new fees and total.
+  async returnItems(user, bookingId, items, now = new Date()) {
+    const done =
+      Number.isInteger(bookingId) &&
+      (await rentalsRepository.returnItems(bookingId, now, (rentals) =>
+        checkReturn(items, rentals),
+      ));
+    if (!done) {
+      throw new NotFoundError(
+        'This booking does not exist',
+        'BOOKING_NOT_FOUND',
+      );
+    }
+    return bookingDetailsService.get(user, bookingId);
   },
 };
