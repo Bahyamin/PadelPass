@@ -87,6 +87,10 @@ const ADMIN_ROUTES = [
   ['POST', '/api/admin/courts'],
   ['PATCH', '/api/admin/courts/1'],
   ['POST', '/api/admin/courts/1/closures'],
+  // Staff accounts (FR-06)
+  ['GET', '/api/admin/staff'],
+  ['POST', '/api/admin/staff'],
+  ['PATCH', '/api/admin/staff/1'],
 ];
 
 describe('role-based access to the API', () => {
