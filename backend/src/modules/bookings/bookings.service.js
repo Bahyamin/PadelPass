@@ -41,7 +41,8 @@ const slotUnavailable = () =>
 // - deadlock / write conflict: PostgreSQL cancelled our insert because another
 //   one was checking the same slot -> try again; the next attempt sees the
 //   other booking (SLOT_UNAVAILABLE) or succeeds if it was rolled back.
-async function saveBooking(save) {
+// Also used by the bookings of the front desk (staffBookings.service.js).
+export async function saveBooking(save) {
   for (let attempt = 1; ; attempt++) {
     try {
       return await save();
@@ -80,9 +81,10 @@ function limitReached(maxActive, active) {
 }
 
 // Checks that a slot can be booked and computes its price. Used by the quote,
-// the booking and the change of a booking, so the same rules apply to all.
+// the booking, the change of a booking and the bookings of the front desk
+// (staffBookings.service.js), so the same rules apply to all.
 // ignoredBookingId: the booking being moved, which does not block itself.
-async function checkSlot(
+export async function checkSlot(
   { courtId, date, start, duration },
   now,
   ignoredBookingId,

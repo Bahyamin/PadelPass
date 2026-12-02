@@ -275,6 +275,17 @@ The player of the booking, or staff, can change its rackets and balls later, unt
 
 Equipment already reserved keeps its price; a new type gets the rental price of the day. In the front end, "Book a court" offers the equipment of the slot with the total price, and "My bookings" has a "Change equipment" link for each upcoming booking.
 
+### Booking on behalf of a player — `GET /api/users?search=`, `POST /api/staff/bookings` (staff)
+
+The front desk books a court for a registered player or a guest who calls or comes to the club (FR-16, BR-08, UC-08, AC-16).
+
+| Route | Body or query | Answer |
+| --- | --- | --- |
+| `GET /api/users?search=ada love` | at least 2 characters | up to 10 active players whose first name, last name, email or phone match every word: `[{ id, firstName, lastName, email, phone }]` |
+| `POST /api/staff/bookings` | the slot (`courtId`, `date`, `start`, `duration`) and either `"playerId": 3` or `"guest": { "name": "John Guest", "phone": "0699999999" }` | `201`, the booking with `player` or `guest` and `createdById` |
+
+The rules of a booking of the player apply (`checkSlot` and `saveBooking` of `bookings.service.js`: slot in the future, within the booking window and the opening hours, court open and free, `409 SLOT_UNAVAILABLE`), except the limit of active bookings (RULE-04). `created_by` records the staff member who made the booking. A registered player gets the confirmation email; a guest has no account, so no email. Other refusals: `404 PLAYER_NOT_FOUND`, `400` when both or none of `playerId` and `guest` are given. In the front end, "Book for a player" (home page, staff only) opens `/staff/book`.
+
 ### GET /api/bookings/:id — details of a booking (player, staff)
 
 The player of the booking, or staff (SDD 5.1), gets the booking with its prices and equipment, the `player` (`id`, `firstName`, `lastName`, `email`, `phone`) or the `guest` (`name`, `phone`) of a booking made by staff, and the `rentals`: the items handed out (`code`, `typeName`, `pickedUpAt`, `returnedAt`, `returnCondition`). Another player's booking answers `404 BOOKING_NOT_FOUND`, like an unknown one.

@@ -28,6 +28,11 @@ export default function Home() {
               <Link to="/staff/planning">Daily planning</Link>
             </p>
           )}
+          {hasRole(user, STAFF) && (
+            <p>
+              <Link to="/staff/book">Book for a player</Link>
+            </p>
+          )}
           {hasRole(user, ADMIN) && (
             <p>
               <Link to="/admin/settings">Club settings</Link>
