@@ -54,6 +54,9 @@ const EQUIPMENT_MANAGER_ROUTES = [
   ['PATCH', '/api/admin/equipment-types/1'],
   ['POST', '/api/admin/equipment-items'],
   ['PATCH', '/api/admin/equipment-items/1'],
+  // Rental history (FR-23)
+  ['GET', '/api/admin/equipment-items/1/history'],
+  ['GET', '/api/admin/players/1/rentals'],
 ];
 
 // Front desk ("Staff" access in the SDD): requireRole(STAFF), so staff,
