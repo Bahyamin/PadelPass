@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { sendJson } from '../api/client.js';
+import useApi from '../hooks/useApi.js';
 
 const CONDITIONS = [
   { value: 'OK', label: 'OK' },
@@ -8,34 +10,20 @@ const CONDITIONS = [
 ];
 const CONDITION_LABELS = { OK: 'OK', DAMAGED: 'Damaged', MISSING: 'Missing' };
 
-// Sends a request to the API and returns [data, null] or [null, message].
-async function callApi(url, options) {
-  try {
-    const res = await fetch(url, options);
-    const data = await res.json();
-    return res.ok ? [data, null] : [null, data.error.message];
-  } catch {
-    return [null, 'Could not reach the server, try again later'];
-  }
-}
-
 // Record the return of the equipment of a booking (FR-21, FR-22, UC-11),
 // opened from the booking details. For each item handed out and not returned
 // yet, the front desk chooses OK, damaged or missing, then validates. The
 // API sets the status of each item and adds the damage fees to the booking.
 export default function ReturnEquipment() {
   const { id } = useParams();
-  const [booking, setBooking] = useState(null);
+  const {
+    data: booking,
+    error: loadError,
+    setData: setBooking,
+  } = useApi(`/api/bookings/${id}`);
   const [conditions, setConditions] = useState({}); // { [rentalId]: 'OK' }
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    callApi(`/api/bookings/${id}`).then(([data, loadError]) => {
-      setBooking(data);
-      if (loadError) setError(loadError);
-    });
-  }, [id]);
 
   const back = (
     <p>
@@ -47,7 +35,7 @@ export default function ReturnEquipment() {
     return (
       <main>
         <h1>Equipment return</h1>
-        {error ? <p role="alert">{error}</p> : <p>Loading…</p>}
+        {loadError ? <p role="alert">{loadError}</p> : <p>Loading…</p>}
         {back}
       </main>
     );
@@ -59,17 +47,13 @@ export default function ReturnEquipment() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const [data, saveError] = await callApi(
+    const [data, saveError] = await sendJson(
       `/api/staff/bookings/${id}/return`,
       {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          items: pending.map((rental) => ({
-            rentalId: rental.id,
-            condition: conditions[rental.id],
-          })),
-        }),
+        items: pending.map((rental) => ({
+          rentalId: rental.id,
+          condition: conditions[rental.id],
+        })),
       },
     );
     setError(saveError ?? '');
