@@ -211,7 +211,11 @@ export default function EquipmentInventory() {
               <tbody>
                 {type.items.map((item) => (
                   <tr key={item.id}>
-                    <td>{item.code}</td>
+                    <td>
+                      <Link to={`/admin/equipment/items/${item.id}/history`}>
+                        {item.code}
+                      </Link>
+                    </td>
                     <td>
                       {item.status === 'RENTED' ? (
                         STATUS_LABELS.RENTED

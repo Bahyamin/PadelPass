@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { useAuth } from '../auth/AuthContext.jsx';
+import { EQUIPMENT_MANAGER, hasRole } from '../auth/roles.js';
 
 const STATUS_LABELS = {
   CONFIRMED: 'Confirmed',
@@ -29,6 +31,7 @@ const showTime = (local) => (local ? local.replace('T', ' ') : '');
 // (pick-up, return, payment...) are added to their section by their stories.
 export default function BookingDetails() {
   const { id } = useParams();
+  const { user } = useAuth();
   const [booking, setBooking] = useState(null);
   const [error, setError] = useState('');
   const [paymentError, setPaymentError] = useState('');
@@ -92,6 +95,13 @@ export default function BookingDetails() {
         ) : (
           <p>
             Guest: {guest.name}, {guest.phone}
+          </p>
+        )}
+        {player && hasRole(user, EQUIPMENT_MANAGER) && (
+          <p>
+            <Link to={`/admin/players/${player.id}/rentals`}>
+              Rental history of the player
+            </Link>
           </p>
         )}
         <p>
