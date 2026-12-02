@@ -32,6 +32,20 @@ Every error is returned as `{ "error": { "code", "message", "requestId" } }`.
 
 Differences with the SDD: the code is written in JavaScript (ES modules) instead of TypeScript, and the tests use Vitest instead of Jest.
 
+### Front end
+
+```
+frontend/src/
+  main.jsx          mounts the app: router, then the session (AuthProvider)
+  App.jsx           the shared Header, then one route per page (SDD 5.2)
+  auth/             session (AuthContext), route guard (RequireAuth), roles
+  components/       components shared by several pages
+  pages/            one component per page, with its test next to it
+```
+
+- **`components/Header.jsx`** is shown above every page. Its navigation only lists the pages of the role of the logged-in user (`NAV_LINKS`: everybody, any logged-in user, staff, equipment manager or administrator), then **Log out**; a visitor gets **Log in** and **Create an account**. It only hides links: `RequireAuth` and the API still refuse a page or a request to a role that is not allowed.
+- **`components/Feedback.jsx`** shows the answer of the API after an action: the error (`role="alert"`) or the success message (`role="status"`).
+
 ## Requirements
 
 - Node.js 22 or later

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import Feedback from '../components/Feedback.jsx';
 
 const TYPE_LABELS = { INDOOR: 'Indoor', OUTDOOR: 'Outdoor' };
 
@@ -22,13 +23,6 @@ async function callApi(url, method = 'GET', body) {
   } catch {
     return [null, 'Could not reach the server, try again later'];
   }
-}
-
-// Result of the last action of a section: a message or an error.
-function Feedback({ message, error }) {
-  if (error) return <p role="alert">{error}</p>;
-  if (message) return <p role="status">{message}</p>;
-  return null;
 }
 
 // What the administrator sees after closing a court: the cancelled bookings.

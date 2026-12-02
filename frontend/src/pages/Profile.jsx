@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext.jsx';
 
 // The fields the player can change (FR-05). The email is shown, not editable.
@@ -19,8 +18,7 @@ const formOf = (user) => ({
 // App.jsx). The API checks every value, with the same rules as the
 // registration, and names the wrong field: its message is shown next to it.
 export default function Profile() {
-  const { user, setUser, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user, setUser } = useAuth();
   const [form, setForm] = useState(() => formOf(user));
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
@@ -65,11 +63,6 @@ export default function Profile() {
     } catch {
       setErrors({ form: 'Could not reach the server, try again later' });
     }
-  }
-
-  async function handleLogout() {
-    await logout();
-    navigate('/login');
   }
 
   // FR-05, NFR-10: after the confirmation, the API anonymises the account
@@ -124,11 +117,6 @@ export default function Profile() {
         {message && <p role="status">{message}</p>}
         <button type="submit">Save my profile</button>
       </form>
-      <p>
-        <button type="button" onClick={handleLogout}>
-          Log out
-        </button>
-      </p>
 
       <section aria-label="My data">
         <h2>My data</h2>
