@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
+import Feedback from '../components/Feedback.jsx';
 
 const DAY_NAMES = [
   'Sunday',
@@ -43,13 +44,6 @@ async function callApi(url, method = 'GET', body) {
   } catch {
     return [null, 'Could not reach the server, try again later'];
   }
-}
-
-// Result of the last save of a section: a message or an error.
-function Feedback({ message, error }) {
-  if (error) return <p role="alert">{error}</p>;
-  if (message) return <p role="status">{message}</p>;
-  return null;
 }
 
 function OpeningHours() {
