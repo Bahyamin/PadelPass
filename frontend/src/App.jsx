@@ -18,6 +18,7 @@ import ReturnEquipment from './pages/ReturnEquipment.jsx';
 import Planning from './pages/Planning.jsx';
 import Profile from './pages/Profile.jsx';
 import Register from './pages/Register.jsx';
+import { ItemHistory, PlayerHistory } from './pages/RentalHistory.jsx';
 import RentEquipment from './pages/RentEquipment.jsx';
 import StaffBooking from './pages/StaffBooking.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
@@ -89,6 +90,22 @@ export default function App() {
         element={
           <RequireAuth roles={EQUIPMENT_MANAGER}>
             <EquipmentInventory />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/admin/equipment/items/:id/history"
+        element={
+          <RequireAuth roles={EQUIPMENT_MANAGER}>
+            <ItemHistory />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/admin/players/:id/rentals"
+        element={
+          <RequireAuth roles={EQUIPMENT_MANAGER}>
+            <PlayerHistory />
           </RequireAuth>
         }
       />

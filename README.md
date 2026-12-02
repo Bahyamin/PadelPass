@@ -216,6 +216,15 @@ The equipment manager (and the administrator) manages the equipment types and th
 
 Refusals: `409 EQUIPMENT_TYPE_NAME_TAKEN`, `409 ITEM_CODE_TAKEN`, `404 EQUIPMENT_TYPE_NOT_FOUND`, `404 ITEM_NOT_FOUND`, `409 ITEM_RENTED` (a rented item changes status at its return). An item counts in the stock of its type while it is `AVAILABLE` or `RENTED`: adding an item increases the available quantity of its type (AC-18), and `MAINTENANCE`, `DAMAGED` or `LOST` takes it out. The router is mounted before the admin router in `app.js`, which refuses every role but `ADMIN`. In the front end, "Equipment inventory" (home page) opens `/admin/equipment`.
 
+### Rental history — `GET /api/admin/equipment-items/:id/history`, `GET /api/admin/players/:id/rentals` (equipment manager)
+
+The rentals of an item and of a player, most recent first, so that the equipment manager can identify recurring problems (FR-23, BR-11).
+
+- `equipment-items/:id/history`: `{ item, rentals }`; `players/:id/rentals`: `{ player, rentals }`. `404 ITEM_NOT_FOUND`, `404 PLAYER_NOT_FOUND`.
+- Each rental: the item (`code`, `typeName`), the booking (`bookingId`, `date`, `start`, `courtName`), the `player` (or the guest, then `playerId` is `null`), `pickedUpAt`, `returnedAt`, `returnCondition`, `incident` (`true` when returned `DAMAGED` or `MISSING`, FR-22) and `feeCharged`.
+
+The router is mounted before the admin router in `app.js`, like the inventory. In the front end, the code of an item in "Equipment inventory" opens its history; the name of a player in this history, or "Rental history of the player" in the booking details, opens the history of the player.
+
 ### GET /api/courts — list the active courts (public)
 
 Returns `[{ "id", "name", "type" }]`.
