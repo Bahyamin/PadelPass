@@ -53,6 +53,11 @@ export default function Home() {
               <Link to="/admin/staff">Staff accounts</Link>
             </p>
           )}
+          {hasRole(user, ADMIN) && (
+            <p>
+              <Link to="/admin/dashboard">Dashboard</Link>
+            </p>
+          )}
           <p>
             <Link to="/my-bookings">My bookings</Link>
           </p>

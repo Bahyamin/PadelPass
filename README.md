@@ -177,6 +177,19 @@ Every route needs an `ADMIN` login: `401` without login, `403 FORBIDDEN` for any
 
 The page `/admin/settings` of the front end (link "Club settings" on the home page, for administrators) edits all three.
 
+### Dashboard — `GET /api/admin/dashboard?from=&to=` (administrator)
+
+The occupancy and activity indicators of a period, both days included (`YYYY-MM-DD`, at most 366 days, by default the last 30 days): FR-28, UC-17, AC-11.
+
+Answer: `{ from, to, courts, bookings, cancellations, rentals, incidents, revenue }`. `400 VALIDATION_ERROR` for an invalid day, `400 INVALID_PERIOD` if `from` is after `to` or the period is too long.
+
+- `courts[].occupancy`: `overall`, `peak` and `offPeak`, each `{ bookedMinutes, openMinutes, rate }`. Rate = booked minutes / open minutes, in %, with one decimal (`null` without open time). A closure of the court is not open time. Peak = the slots of a pricing rule labelled "Peak" (RULE-07); every other open slot is off-peak. An inactive court is shown if it has a booking in the period.
+- `bookings`: the bookings that start in the period, without the cancelled ones; `cancellations`: the cancelled ones. The bookings of a deleted account still count.
+- `rentals`: the items handed out in the period; `incidents`: the items returned damaged or missing in the period.
+- `revenue`: `total` (courts, equipment and damage fees of the bookings, without the cancelled ones) and the part already `paid`.
+
+In the front end, "Dashboard" (home page, administrator only) opens `/admin/dashboard`.
+
 ### Staff accounts — `/api/admin/staff` (administrator)
 
 The administrator creates, edits and deactivates the staff accounts (FR-06, BR-02, UC-16).
