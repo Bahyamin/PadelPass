@@ -1,38 +1,10 @@
-import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import useApi from '../hooks/useApi.js';
 
 const CONDITION_LABELS = { OK: 'OK', DAMAGED: 'Damaged', MISSING: 'Missing' };
 
 // "2026-11-25T17:55" -> "2026-11-25 17:55"
 const showTime = (local) => (local ? local.replace('T', ' ') : '');
-
-// Loads a history; returns { data, error }.
-function useHistory(url) {
-  const [state, setState] = useState({ data: null, error: '' });
-  useEffect(() => {
-    let cancelled = false;
-    const show = (next) => !cancelled && setState(next);
-    fetch(url)
-      .then(async (res) => {
-        const body = await res.json();
-        show(
-          res.ok
-            ? { data: body, error: '' }
-            : { data: null, error: body.error.message },
-        );
-      })
-      .catch(() =>
-        show({
-          data: null,
-          error: 'Could not reach the server, try again later',
-        }),
-      );
-    return () => {
-      cancelled = true;
-    };
-  }, [url]);
-  return state;
-}
 
 // The rentals, most recent first. who: shows the player or the item.
 function RentalsTable({ rentals, who }) {
@@ -102,9 +74,7 @@ function HistoryPage({ error, title, children }) {
 // Rental history of one item, for the equipment manager (FR-23).
 export function ItemHistory() {
   const { id } = useParams();
-  const { data, error } = useHistory(
-    `/api/admin/equipment-items/${id}/history`,
-  );
+  const { data, error } = useApi(`/api/admin/equipment-items/${id}/history`);
   return (
     <HistoryPage
       error={error}
@@ -126,7 +96,7 @@ export function ItemHistory() {
 // (FR-22, FR-23).
 export function PlayerHistory() {
   const { id } = useParams();
-  const { data, error } = useHistory(`/api/admin/players/${id}/rentals`);
+  const { data, error } = useApi(`/api/admin/players/${id}/rentals`);
   const incidents = data?.rentals.filter((r) => r.incident).length;
   return (
     <HistoryPage

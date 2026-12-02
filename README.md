@@ -72,6 +72,11 @@ The backend checks the database before it accepts requests: its terminal shows `
 
 Open the frontend: the page calls `GET /api/health` and displays `OK` when the backend is reachable. In development, Vite forwards every `/api` request to the backend, so the browser only talks to one origin.
 
+The pages call the API through two helpers:
+
+- **`src/api/client.js`**: `callApi(url, options)` returns `[data, null]`, or `[null, message]` with the message of the API (or "Could not reach the server" when it does not answer); `sendJson(url, body, method)` sends a JSON body (POST by default).
+- **`src/hooks/useApi.js`**, a custom React hook: `const { data, loading, error, reload, setData } = useApi(url)` loads `url`, again when `url` changes or on `reload()`; `setData` replaces the data with the answer of an action (a POST, for example). An answer that arrives after the page changed its `url` or closed is ignored. The dashboard, rental history, pick-up and return pages use it.
+
 ### Environment variables
 
 All variables live in `backend/.env`, created from `backend/.env.example`. Never commit a `.env` file.

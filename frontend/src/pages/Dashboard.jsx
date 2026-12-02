@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
+import useApi from '../hooks/useApi.js';
 
 const PARTS = [
   { key: 'overall', label: 'Overall' },
@@ -48,34 +49,11 @@ function OccupancyRow({ court }) {
 // Without a period, the API gives the last 30 days.
 export default function Dashboard() {
   const [query, setQuery] = useState('');
-  const [data, setData] = useState(null);
-  const [error, setError] = useState('');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`/api/admin/dashboard${query}`)
-      .then(async (res) => {
-        const body = await res.json();
-        if (cancelled) return;
-        if (res.ok) {
-          setData(body);
-          setFrom(body.from);
-          setTo(body.to);
-          setError('');
-        } else {
-          setData(null);
-          setError(body.error.message);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setError('Could not reach the server, try again later');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [query]);
+  const { data, error } = useApi(`/api/admin/dashboard${query}`);
+  // The days typed by the administrator; until then, those of the answer.
+  const [period, setPeriod] = useState({});
+  const from = period.from ?? data?.from ?? '';
+  const to = period.to ?? data?.to ?? '';
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -91,7 +69,7 @@ export default function Dashboard() {
           <input
             type="date"
             value={from}
-            onChange={(e) => setFrom(e.target.value)}
+            onChange={(e) => setPeriod({ ...period, from: e.target.value })}
             required
           />
         </label>{' '}
@@ -100,7 +78,7 @@ export default function Dashboard() {
           <input
             type="date"
             value={to}
-            onChange={(e) => setTo(e.target.value)}
+            onChange={(e) => setPeriod({ ...period, to: e.target.value })}
             required
           />
         </label>{' '}

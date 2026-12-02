@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { sendJson } from '../api/client.js';
+import useApi from '../hooks/useApi.js';
 
 const STATUS_LABELS = {
   RENTED: 'rented',
@@ -11,17 +13,6 @@ const STATUS_LABELS = {
 // "2026-11-25T18:02" -> "18:02"
 const clock = (local) => local.slice(11);
 
-// Sends a request to the API and returns [data, null] or [null, message].
-async function callApi(url, options) {
-  try {
-    const res = await fetch(url, options);
-    const data = await res.json();
-    return res.ok ? [data, null] : [null, data.error.message];
-  } catch {
-    return [null, 'Could not reach the server, try again later'];
-  }
-}
-
 // Record the equipment pick-up of a booking (FR-20, BR-10, UC-10), opened
 // from the booking details. For each reserved type, the front desk ticks the
 // codes of the items handed out, up to the quantity that remains. Only
@@ -29,17 +20,10 @@ async function callApi(url, options) {
 export default function PickUpEquipment() {
   const { id } = useParams();
   const url = `/api/staff/bookings/${id}/pickup`;
-  const [data, setData] = useState(null);
+  const { data, error: loadError, setData } = useApi(url);
   const [chosen, setChosen] = useState([]);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    callApi(`/api/staff/bookings/${id}/pickup`).then(([result, loadError]) => {
-      setData(result);
-      if (loadError) setError(loadError);
-    });
-  }, [id]);
 
   const toggle = (code) => (event) => {
     setChosen(
@@ -53,11 +37,7 @@ export default function PickUpEquipment() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const [result, saveError] = await callApi(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ codes: chosen }),
-    });
+    const [result, saveError] = await sendJson(url, { codes: chosen });
     setError(saveError ?? '');
     if (!result) return;
     const time = clock(result.handedOut.at(-1).pickedUpAt);
@@ -76,7 +56,7 @@ export default function PickUpEquipment() {
     return (
       <main>
         <h1>Equipment pick-up</h1>
-        {error ? <p role="alert">{error}</p> : <p>Loading…</p>}
+        {loadError ? <p role="alert">{loadError}</p> : <p>Loading…</p>}
         {back}
       </main>
     );
