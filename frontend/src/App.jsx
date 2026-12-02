@@ -9,6 +9,7 @@ import BookCourt from './pages/BookCourt.jsx';
 import BookingDetails from './pages/BookingDetails.jsx';
 import BookingEquipment from './pages/BookingEquipment.jsx';
 import ChangeBooking from './pages/ChangeBooking.jsx';
+import Dashboard from './pages/Dashboard.jsx';
 import EquipmentInventory from './pages/EquipmentInventory.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
@@ -122,6 +123,14 @@ export default function App() {
         element={
           <RequireAuth roles={ADMIN}>
             <AdminStaff />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/admin/dashboard"
+        element={
+          <RequireAuth roles={ADMIN}>
+            <Dashboard />
           </RequireAuth>
         }
       />
