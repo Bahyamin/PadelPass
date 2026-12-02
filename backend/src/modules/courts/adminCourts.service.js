@@ -99,7 +99,8 @@ export const adminCourtsService = {
 
   // Closes a court for a period with a reason (FR-24, AC-17). The confirmed
   // bookings during the closure are cancelled and their players get the
-  // cancellation email (FR-32), sent after the commit without waiting for it.
+  // closure notice with the reason (FR-32), sent after the commit without
+  // waiting for it.
   async close(userId, courtId, { start, end, reason }, now = new Date()) {
     await findCourtOr404(courtId);
     const startTime = fromLocal(start);
@@ -117,7 +118,7 @@ export const adminCourtsService = {
       now,
     );
     for (const booking of bookings) {
-      bookingEmailsService.notify('CANCELLED', booking.id);
+      bookingEmailsService.notify('COURT_CLOSED', booking.id, { reason });
     }
     return {
       ...toClosure(closure),
