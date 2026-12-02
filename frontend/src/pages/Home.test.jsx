@@ -27,6 +27,10 @@ describe('Home page', () => {
 
     expect(await screen.findByText('OK')).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith('/api/health');
-    expect(screen.getByRole('link', { name: 'Log in' })).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Log in or create an account to book a court and rent equipment.',
+      ),
+    ).toBeTruthy();
   });
 });
