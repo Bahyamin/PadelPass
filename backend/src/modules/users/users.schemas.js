@@ -16,3 +16,10 @@ export const profileSchema = z
   )
   .partial()
   .refine((p) => Object.keys(p).length > 0, 'Nothing to change');
+
+// DELETE /api/users/me (FR-05): the player confirms with their password.
+export const deleteAccountSchema = z.object({
+  password: z
+    .string({ error: 'Type your password to confirm' })
+    .min(1, 'Type your password to confirm'),
+});

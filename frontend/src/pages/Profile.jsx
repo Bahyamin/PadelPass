@@ -24,6 +24,9 @@ export default function Profile() {
   const [form, setForm] = useState(() => formOf(user));
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [password, setPassword] = useState('');
+  const [deleteError, setDeleteError] = useState('');
 
   // The user of the login has no phone: ask the API for the whole profile.
   useEffect(() => {
@@ -69,6 +72,25 @@ export default function Profile() {
     navigate('/login');
   }
 
+  // FR-05, NFR-10: after the confirmation, the API anonymises the account
+  // and clears the login cookie; the app forgets the user.
+  async function handleDelete(event) {
+    event.preventDefault();
+    setDeleteError('');
+    try {
+      const res = await fetch('/api/users/me', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      // Without a user, the page guard opens the login page.
+      if (res.ok) setUser(null);
+      else setDeleteError((await res.json()).error.message);
+    } catch {
+      setDeleteError('Could not reach the server, try again later');
+    }
+  }
+
   return (
     <main>
       <h1>My profile</h1>
@@ -107,6 +129,51 @@ export default function Profile() {
           Log out
         </button>
       </p>
+
+      <section aria-label="My data">
+        <h2>My data</h2>
+        <p>
+          <a href="/api/users/me/export" download>
+            Export my data
+          </a>{' '}
+          (a JSON file with my profile and my bookings)
+        </p>
+        {user.role === 'PLAYER' &&
+          (deleting ? (
+            <form onSubmit={handleDelete}>
+              <p>
+                Delete my account? My name, email and phone will be erased and
+                my upcoming bookings cancelled. This cannot be undone.
+              </p>
+              <label>
+                Password{' '}
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+              </label>{' '}
+              <button type="submit">Yes, delete my account</button>{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleting(false);
+                  setPassword('');
+                  setDeleteError('');
+                }}
+              >
+                Keep my account
+              </button>
+              {deleteError && <p role="alert">{deleteError}</p>}
+            </form>
+          ) : (
+            <button type="button" onClick={() => setDeleting(true)}>
+              Delete my account
+            </button>
+          ))}
+      </section>
     </main>
   );
 }

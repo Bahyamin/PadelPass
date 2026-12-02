@@ -32,6 +32,10 @@ const PUBLIC_ROUTES = [
 const LOGGED_IN_ROUTES = [
   ['GET', '/api/users/me'],
   ['PATCH', '/api/users/me'],
+  // Export and delete my data (FR-05); without a password the deletion
+  // is refused (400), so the accounts of the test stay.
+  ['GET', '/api/users/me/export'],
+  ['DELETE', '/api/users/me'],
   ['GET', '/api/pricing/quote'],
   ['POST', '/api/bookings'],
   ['GET', '/api/bookings/me'],

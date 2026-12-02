@@ -151,6 +151,15 @@ Protected routes use two middlewares: `authenticate` (valid JWT cookie, else `40
 
 Every `400` answer of a checked body now names its field in `error.field`, so a form can show the message next to the field. The page `/profile` of the front end ("My profile" on the home page) shows and edits the profile.
 
+### My data — `GET /api/users/me/export`, `DELETE /api/users/me` (player)
+
+GDPR rights of the player (FR-05, NFR-10, AC-15).
+
+- `GET /api/users/me/export` downloads `padelpass-my-data.json`: `{ exportedAt, profile, bookings }`, with the profile (name, email, phone, role, consent date, creation date) and every booking with its court, equipment and prices. Never the password hash.
+- `DELETE /api/users/me` with `{ "password": "..." }` deletes the account by anonymisation, then answers `204` and clears the login cookie. The user row stays, so the bookings keep their `user_id` and still count in the statistics, but the name becomes "Deleted account", the email `deleted-<id>@anonymised.invalid`, the phone and the password hash are emptied, the account is deactivated and every open session ends. The email links and the failed logins of the old email are deleted; upcoming bookings are cancelled. Refusals: `400 WRONG_PASSWORD`, `403 STAFF_ACCOUNT` (staff accounts are managed by an administrator).
+
+In the front end, the profile page has "Export my data" and "Delete my account" (with a confirmation and the password).
+
 ### Club configuration — `/api/admin` (administrator)
 
 Every route needs an `ADMIN` login: `401` without login, `403 FORBIDDEN` for any other role. Each change is written to `audit_logs`. Existing bookings keep the price saved when they were booked.
