@@ -448,6 +448,12 @@ When the backend starts (`npm run dev` or `npm start`), `server.js` also starts 
 
 The tests never start the job: they use `app.js`, and only `server.js` starts it.
 
+## Typed props (PropTypes)
+
+Components that receive data from a page declare their props with [prop-types](https://www.npmjs.com/package/prop-types), for example `src/components/StaffRow.jsx` (one staff account and its actions, used by the staff accounts page): the shape of `account` (id, names, email, role among `STAFF`, `EQUIPMENT_MANAGER`, `ADMIN`, status) and the two actions `onChangeRole` and `onToggleActive`.
+
+React 19 no longer checks `propTypes` when it renders: a wrong prop shows no warning in the browser. So the declaration is checked by the tests instead: `StaffRow.test.jsx` calls `PropTypes.checkPropTypes` with valid props, a missing prop, a wrong type and an unknown role.
+
 ## Scripts (from the root)
 
 | Command                 | Description                                     |

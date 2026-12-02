@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext.jsx';
-
-const ROLES = [
-  { value: 'STAFF', label: 'Front desk' },
-  { value: 'EQUIPMENT_MANAGER', label: 'Equipment manager' },
-  { value: 'ADMIN', label: 'Administrator' },
-];
+import StaffRow, {
+  STAFF_ROLES,
+  fullName,
+  roleLabel,
+} from '../components/StaffRow.jsx';
 
 const FIELDS = [
   { name: 'firstName', label: 'First name' },
@@ -24,8 +23,6 @@ const EMPTY = {
   role: 'STAFF',
 };
 
-const roleLabel = (role) => ROLES.find((r) => r.value === role)?.label;
-
 // Sends a request to the API and returns [data, null] or [null, message].
 async function callApi(url, method, body) {
   try {
@@ -42,6 +39,7 @@ async function callApi(url, method, body) {
 }
 
 // Staff accounts of the club (FR-06, BR-02, UC-16), for the administrator:
+// (each row is a StaffRow, in src/components)
 // the list with name, email, role and status, a form to create an account,
 // and per account a new role or a deactivation. The administrator's own
 // account cannot be changed here. The API checks everything again.
@@ -74,6 +72,22 @@ export default function AdminStaff() {
     setMessage(`Account of ${account.firstName} ${account.lastName} created.`);
   }
 
+  const changeRole = (account, role) =>
+    change(
+      account,
+      { role },
+      (a) => `${fullName(a)} is now ${roleLabel(a.role).toLowerCase()}.`,
+    );
+
+  const toggleActive = (account) =>
+    change(
+      account,
+      { isActive: !account.isActive },
+      (a) =>
+        `Account of ${fullName(a)} ` +
+        (a.isActive ? 'reactivated.' : 'deactivated.'),
+    );
+
   async function change(account, body, success) {
     const [updated, changeError] = await callApi(
       `/api/admin/staff/${account.id}`,
@@ -86,8 +100,6 @@ export default function AdminStaff() {
       setAccounts(accounts.map((a) => (a.id === updated.id ? updated : a)));
     }
   }
-
-  const name = (a) => `${a.firstName} ${a.lastName}`;
 
   return (
     <main>
@@ -109,62 +121,15 @@ export default function AdminStaff() {
             </tr>
           </thead>
           <tbody>
-            {accounts.map((account) => {
-              const own = account.id === user.id;
-              return (
-                <tr key={account.id}>
-                  <td>{name(account)}</td>
-                  <td>{account.email}</td>
-                  <td>
-                    {own ? (
-                      roleLabel(account.role)
-                    ) : (
-                      <select
-                        aria-label={`Role of ${name(account)}`}
-                        value={account.role}
-                        onChange={(e) =>
-                          change(
-                            account,
-                            { role: e.target.value },
-                            (a) =>
-                              `${name(a)} is now ${roleLabel(a.role).toLowerCase()}.`,
-                          )
-                        }
-                      >
-                        {ROLES.map((r) => (
-                          <option key={r.value} value={r.value}>
-                            {r.label}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </td>
-                  <td>{account.isActive ? 'Active' : 'Deactivated'}</td>
-                  <td>
-                    {own ? (
-                      'Your account'
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          change(
-                            account,
-                            { isActive: !account.isActive },
-                            (a) =>
-                              `Account of ${name(a)} ` +
-                              (a.isActive ? 'reactivated.' : 'deactivated.'),
-                          )
-                        }
-                      >
-                        {account.isActive
-                          ? `Deactivate ${name(account)}`
-                          : `Reactivate ${name(account)}`}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
+            {accounts.map((account) => (
+              <StaffRow
+                key={account.id}
+                account={account}
+                isOwn={account.id === user.id}
+                onChangeRole={changeRole}
+                onToggleActive={toggleActive}
+              />
+            ))}
           </tbody>
         </table>
       )}
@@ -195,7 +160,7 @@ export default function AdminStaff() {
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
               >
-                {ROLES.map((r) => (
+                {STAFF_ROLES.map((r) => (
                   <option key={r.value} value={r.value}>
                     {r.label}
                   </option>
