@@ -94,6 +94,8 @@ const ADMIN_ROUTES = [
   ['GET', '/api/admin/staff'],
   ['POST', '/api/admin/staff'],
   ['PATCH', '/api/admin/staff/1'],
+  // Dashboard (FR-28)
+  ['GET', '/api/admin/dashboard'],
 ];
 
 describe('role-based access to the API', () => {
