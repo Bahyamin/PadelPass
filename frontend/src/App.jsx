@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 import RequireAuth from './auth/RequireAuth.jsx';
 import { ADMIN, EQUIPMENT_MANAGER, STAFF } from './auth/roles.js';
+import Header from './components/Header.jsx';
 import AdminCourts from './pages/AdminCourts.jsx';
 import AdminSettings from './pages/AdminSettings.jsx';
 import AdminStaff from './pages/AdminStaff.jsx';
@@ -26,154 +27,157 @@ import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import VerifyEmail from './pages/VerifyEmail.jsx';
 
-// Pages of the app (SDD 5.2).
+// Pages of the app (SDD 5.2), under the header shared by every page.
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/equipment" element={<RentEquipment />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/verify-email" element={<VerifyEmail />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/book" element={<Availability />} />
-      <Route
-        path="/book/new"
-        element={
-          <RequireAuth>
-            <BookCourt />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/my-bookings"
-        element={
-          <RequireAuth>
-            <MyBookings />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/my-bookings/:id/equipment"
-        element={
-          <RequireAuth>
-            <BookingEquipment />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/bookings/:id/change"
-        element={
-          <RequireAuth>
-            <ChangeBooking />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/profile"
-        element={
-          <RequireAuth>
-            <Profile />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/admin/settings"
-        element={
-          <RequireAuth roles={ADMIN}>
-            <AdminSettings />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/admin/equipment"
-        element={
-          <RequireAuth roles={EQUIPMENT_MANAGER}>
-            <EquipmentInventory />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/admin/equipment/items/:id/history"
-        element={
-          <RequireAuth roles={EQUIPMENT_MANAGER}>
-            <ItemHistory />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/admin/players/:id/rentals"
-        element={
-          <RequireAuth roles={EQUIPMENT_MANAGER}>
-            <PlayerHistory />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/admin/courts"
-        element={
-          <RequireAuth roles={ADMIN}>
-            <AdminCourts />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/admin/staff"
-        element={
-          <RequireAuth roles={ADMIN}>
-            <AdminStaff />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/admin/dashboard"
-        element={
-          <RequireAuth roles={ADMIN}>
-            <Dashboard />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/staff/planning"
-        element={
-          <RequireAuth roles={STAFF}>
-            <Planning />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/staff/book"
-        element={
-          <RequireAuth roles={STAFF}>
-            <StaffBooking />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/staff/bookings/:id"
-        element={
-          <RequireAuth roles={STAFF}>
-            <BookingDetails />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/staff/bookings/:id/pick-up"
-        element={
-          <RequireAuth roles={STAFF}>
-            <PickUpEquipment />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/staff/bookings/:id/return"
-        element={
-          <RequireAuth roles={STAFF}>
-            <ReturnEquipment />
-          </RequireAuth>
-        }
-      />
-    </Routes>
+    <>
+      <Header />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/equipment" element={<RentEquipment />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/book" element={<Availability />} />
+        <Route
+          path="/book/new"
+          element={
+            <RequireAuth>
+              <BookCourt />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/my-bookings"
+          element={
+            <RequireAuth>
+              <MyBookings />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/my-bookings/:id/equipment"
+          element={
+            <RequireAuth>
+              <BookingEquipment />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/bookings/:id/change"
+          element={
+            <RequireAuth>
+              <ChangeBooking />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <RequireAuth>
+              <Profile />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/admin/settings"
+          element={
+            <RequireAuth roles={ADMIN}>
+              <AdminSettings />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/admin/equipment"
+          element={
+            <RequireAuth roles={EQUIPMENT_MANAGER}>
+              <EquipmentInventory />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/admin/equipment/items/:id/history"
+          element={
+            <RequireAuth roles={EQUIPMENT_MANAGER}>
+              <ItemHistory />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/admin/players/:id/rentals"
+          element={
+            <RequireAuth roles={EQUIPMENT_MANAGER}>
+              <PlayerHistory />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/admin/courts"
+          element={
+            <RequireAuth roles={ADMIN}>
+              <AdminCourts />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/admin/staff"
+          element={
+            <RequireAuth roles={ADMIN}>
+              <AdminStaff />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <RequireAuth roles={ADMIN}>
+              <Dashboard />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/staff/planning"
+          element={
+            <RequireAuth roles={STAFF}>
+              <Planning />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/staff/book"
+          element={
+            <RequireAuth roles={STAFF}>
+              <StaffBooking />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/staff/bookings/:id"
+          element={
+            <RequireAuth roles={STAFF}>
+              <BookingDetails />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/staff/bookings/:id/pick-up"
+          element={
+            <RequireAuth roles={STAFF}>
+              <PickUpEquipment />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/staff/bookings/:id/return"
+          element={
+            <RequireAuth roles={STAFF}>
+              <ReturnEquipment />
+            </RequireAuth>
+          }
+        />
+      </Routes>
+    </>
   );
 }
