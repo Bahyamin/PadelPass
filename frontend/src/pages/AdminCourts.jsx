@@ -63,7 +63,8 @@ function ClosureResult({ closure, courtName }) {
 // Courts and closures page (FR-24, UC-14), for administrators: add, edit,
 // deactivate a court, and close one for a period. The API checks the role.
 export default function AdminCourts() {
-  const [courts, setCourts] = useState([]);
+  // null while loading: the tables and forms appear once, in place.
+  const [courts, setCourts] = useState(null);
   const [form, setForm] = useState(EMPTY_COURT);
   const [editingId, setEditingId] = useState(null);
   const [feedback, setFeedback] = useState({});
@@ -83,7 +84,7 @@ export default function AdminCourts() {
 
   useEffect(() => {
     callApi('/api/admin/courts').then(([data, error]) => {
-      if (data) setCourts(data);
+      setCourts(data ?? []);
       if (error) setFeedback({ error });
     });
   }, []);
@@ -153,6 +154,14 @@ export default function AdminCourts() {
       setClosure({ ...closure, [name]: e.target.value });
     },
   });
+
+  if (courts === null) {
+    return (
+      <Page title="Courts and closures" className={s.page}>
+        <p className={s.text}>Loading…</p>
+      </Page>
+    );
+  }
 
   const closureCourt = courts.find((c) => String(c.id) === closure.courtId);
 

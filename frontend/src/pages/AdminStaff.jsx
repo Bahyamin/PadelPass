@@ -126,82 +126,85 @@ export default function AdminStaff() {
       {error && <Alert>{error}</Alert>}
       {message && <Alert tone="success">{message}</Alert>}
 
-      <div className={s.layout}>
-        {accounts === null ? (
-          <p className={s.note}>Loading…</p>
-        ) : (
-          <div className={s.list}>
-            <Table stacked>
-              <thead>
-                <tr>
-                  <th scope="col">Name</th>
-                  <th scope="col">Email</th>
-                  <th scope="col">Role</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {accounts.map((account) => (
-                  <StaffRow
-                    key={account.id}
-                    account={account}
-                    isOwn={account.id === user.id}
-                    onChangeRole={changeRole}
-                    onToggleActive={askToggle}
-                  />
-                ))}
-              </tbody>
-            </Table>
-            {toDeactivate && (
-              <Question
-                label="Deactivate an account"
-                confirm={`Deactivate ${fullName(toDeactivate)}`}
-                cancel="Keep the account"
-                onConfirm={() => toggleActive(toDeactivate)}
-                onCancel={() => setToDeactivate(null)}
-              >
-                {`Deactivate the account of ${fullName(toDeactivate)}? ` +
-                  'They are logged out and can no longer log in. You can ' +
-                  'reactivate the account later.'}
-              </Question>
-            )}
-          </div>
-        )}
+      {accounts === null && <p className={s.note}>Loading…</p>}
+      {/* The new account form waits with the list: shown first, it would
+          drop below the accounts as they arrive on a phone. */}
+      {accounts !== null && (
+        <div className={s.layout}>
+          {
+            <div className={s.list}>
+              <Table stacked>
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {accounts.map((account) => (
+                    <StaffRow
+                      key={account.id}
+                      account={account}
+                      isOwn={account.id === user.id}
+                      onChangeRole={changeRole}
+                      onToggleActive={askToggle}
+                    />
+                  ))}
+                </tbody>
+              </Table>
+              {toDeactivate && (
+                <Question
+                  label="Deactivate an account"
+                  confirm={`Deactivate ${fullName(toDeactivate)}`}
+                  cancel="Keep the account"
+                  onConfirm={() => toggleActive(toDeactivate)}
+                  onCancel={() => setToDeactivate(null)}
+                >
+                  {`Deactivate the account of ${fullName(toDeactivate)}? ` +
+                    'They are logged out and can no longer log in. You can ' +
+                    'reactivate the account later.'}
+                </Question>
+              )}
+            </div>
+          }
 
-        <Section title="New staff account" className={s.side}>
-          <form onSubmit={handleCreate} noValidate className={s.form}>
-            {FIELDS.map((field) => (
-              <Field
-                key={field.name}
-                label={field.label}
-                type={field.type ?? 'text'}
-                value={form[field.name]}
-                onChange={(e) =>
-                  setForm({ ...form, [field.name]: e.target.value })
-                }
-                autoComplete="off"
-                required
-              />
-            ))}
-            <Field
-              as="select"
-              label="Role"
-              value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value })}
-            >
-              {STAFF_ROLES.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
+          <Section title="New staff account" className={s.side}>
+            <form onSubmit={handleCreate} noValidate className={s.form}>
+              {FIELDS.map((field) => (
+                <Field
+                  key={field.name}
+                  label={field.label}
+                  type={field.type ?? 'text'}
+                  value={form[field.name]}
+                  onChange={(e) =>
+                    setForm({ ...form, [field.name]: e.target.value })
+                  }
+                  autoComplete="off"
+                  required
+                />
               ))}
-            </Field>
-            <Button type="submit" className={s.submit}>
-              Create the account
-            </Button>
-          </form>
-        </Section>
-      </div>
+              <Field
+                as="select"
+                label="Role"
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+              >
+                {STAFF_ROLES.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
+                ))}
+              </Field>
+              <Button type="submit" className={s.submit}>
+                Create the account
+              </Button>
+            </form>
+          </Section>
+        </div>
+      )}
     </Page>
   );
 }

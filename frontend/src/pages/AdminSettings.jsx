@@ -56,16 +56,13 @@ async function callApi(url, method = 'GET', body) {
   }
 }
 
-function OpeningHours() {
-  const [days, setDays] = useState(null);
-  const [feedback, setFeedback] = useState({});
+// Each part gets its first data from the page (`initial`, as [data, error]
+// from callApi), so the page appears once, in its final layout.
+const firstFeedback = ([, error]) => (error ? { error } : {});
 
-  useEffect(() => {
-    callApi('/api/admin/opening-hours').then(([data, error]) => {
-      setDays(data);
-      setFeedback({ error });
-    });
-  }, []);
+function OpeningHours({ initial }) {
+  const [days, setDays] = useState(initial[0]);
+  const [feedback, setFeedback] = useState(firstFeedback(initial));
 
   const update = (dayOfWeek, field, value) =>
     setDays(
@@ -167,11 +164,11 @@ function OpeningHours() {
 const ruleName = (rule) =>
   `${DAY_NAMES[rule.dayOfWeek]} ${rule.startTime}-${rule.endTime}`;
 
-function PricingRules() {
-  const [rules, setRules] = useState([]);
+function PricingRules({ initial }) {
+  const [rules, setRules] = useState(initial[0] ?? []);
   const [form, setForm] = useState(EMPTY_RULE);
   const [editingId, setEditingId] = useState(null);
-  const [feedback, setFeedback] = useState({});
+  const [feedback, setFeedback] = useState(firstFeedback(initial));
   const [toDelete, setToDelete] = useState(null);
 
   async function reload() {
@@ -179,13 +176,6 @@ function PricingRules() {
     if (data) setRules(data);
     if (error) setFeedback({ error });
   }
-
-  useEffect(() => {
-    callApi('/api/admin/pricing-rules').then(([data, error]) => {
-      if (data) setRules(data);
-      if (error) setFeedback({ error });
-    });
-  }, []);
 
   const field = (name) => ({
     value: form[name],
@@ -351,16 +341,9 @@ function PricingRules() {
   );
 }
 
-function BookingSettings() {
-  const [settings, setSettings] = useState(null);
-  const [feedback, setFeedback] = useState({});
-
-  useEffect(() => {
-    callApi('/api/admin/settings').then(([data, error]) => {
-      setSettings(data);
-      setFeedback({ error });
-    });
-  }, []);
+function BookingSettings({ initial }) {
+  const [settings, setSettings] = useState(initial[0]);
+  const [feedback, setFeedback] = useState(firstFeedback(initial));
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -406,8 +389,23 @@ function BookingSettings() {
 // pricing rules and booking parameters. The API checks the role again.
 export default function AdminSettings() {
   const { user } = useAuth();
+  const isAdmin = user.role === 'ADMIN';
+  // The three parts load together: shown one by one, each would push the
+  // parts under it down as it arrives.
+  const [loaded, setLoaded] = useState(null);
 
-  if (user.role !== 'ADMIN') {
+  useEffect(() => {
+    if (!isAdmin) return;
+    Promise.all([
+      callApi('/api/admin/opening-hours'),
+      callApi('/api/admin/pricing-rules'),
+      callApi('/api/admin/settings'),
+    ]).then(([hours, rules, settings]) =>
+      setLoaded({ hours, rules, settings }),
+    );
+  }, [isAdmin]);
+
+  if (!isAdmin) {
     return (
       <Page title="Club settings">
         <Alert>This page is for administrators only.</Alert>
@@ -420,11 +418,16 @@ export default function AdminSettings() {
       <p className={s.intro}>
         Existing bookings keep the price they were booked at.
       </p>
-      <div className={s.top}>
-        <OpeningHours />
-        <BookingSettings />
-      </div>
-      <PricingRules />
+      {!loaded && <p className={s.note}>Loading…</p>}
+      {loaded && (
+        <>
+          <div className={s.top}>
+            <OpeningHours initial={loaded.hours} />
+            <BookingSettings initial={loaded.settings} />
+          </div>
+          <PricingRules initial={loaded.rules} />
+        </>
+      )}
     </Page>
   );
 }

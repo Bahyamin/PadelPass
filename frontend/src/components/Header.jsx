@@ -38,11 +38,13 @@ const linkClass = ({ isActive }) => clsx(s.link, isActive && s.active);
 
 // Header of every page (FR-07): the name of the app, the pages of the role
 // of the logged-in user, and Log out; a visitor gets Log in and Create an
-// account instead. While the session is being read, only the public links.
+// account instead. While the session is being read, the links of the last
+// user seen on this browser (headerUser), so the bar does not grow when the
+// session answers.
 // Its height is published as --header-height, so full-height pages such as
 // the availability board fit under it whatever the number of links.
 export default function Header() {
-  const { user, loading, logout } = useAuth();
+  const { headerUser: user, logout } = useAuth();
   const navigate = useNavigate();
   const bar = useRef(null);
 
@@ -88,7 +90,7 @@ export default function Header() {
           ))}
         </span>
         <span className={s.account}>
-          {!loading && user && (
+          {user && (
             <>
               <span className={s.who}>{user.firstName}</span>
               <button type="button" className={s.out} onClick={handleLogout}>
@@ -96,7 +98,7 @@ export default function Header() {
               </button>
             </>
           )}
-          {!loading && !user && (
+          {!user && (
             <>
               <NavLink to="/login" className={linkClass}>
                 Log in

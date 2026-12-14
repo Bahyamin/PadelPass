@@ -225,11 +225,12 @@ function BookingForm({
         </p>
       </section>
 
-      {(error || quoteError) && <Alert>{error || quoteError}</Alert>}
-
       <Button disabled={!priced || sending} onClick={handleConfirm}>
         {sending ? 'Booking…' : 'Confirm the booking'}
       </Button>
+      {/* Under the button: an answer that arrives after the click must not
+          push the button the player just pressed. */}
+      {(error || quoteError) && <Alert>{error || quoteError}</Alert>}
     </>
   );
 }
