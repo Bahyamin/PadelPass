@@ -24,7 +24,7 @@
   font-stretch: var(--condensed);
   font-size: var(--fs-sm);
   font-weight: 750;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
 }
 
@@ -67,7 +67,7 @@
   color: var(--ink-3);
   font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
 }
 
@@ -110,11 +110,7 @@
 
 .segmentOff,
 .segmentOff:hover {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--booked-a) 0 5px,
-    var(--booked-b) 5px 10px
-  );
+  background: var(--hatch);
   color: var(--ink-3);
   cursor: not-allowed;
 }
@@ -233,83 +229,10 @@
   line-height: 1;
 }
 
-.alert {
-  padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--brick);
-  border-radius: var(--radius);
-  background: var(--brick-tint);
-  color: var(--brick-ink);
-  font-size: var(--fs-sm);
-}
-
-.primary,
-.secondary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 var(--s-4);
-  border-radius: var(--radius);
-  font-stretch: 85%;
-  font-size: var(--fs-md);
-  font-weight: 750;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color var(--fast) var(--ease-out),
-    transform var(--fast) var(--ease-out);
-}
-
-.primary {
-  border: 0;
-  background: var(--brick);
-  color: #fff;
-  text-transform: uppercase;
-}
-
-.primary:hover:not(:disabled) {
-  background: var(--brick-hover);
-}
-
-.primary:active:not(:disabled) {
-  background: var(--brick-press);
-  transform: translateY(1px);
-}
-
-.primary:disabled {
-  background: var(--rule);
-  color: var(--ink-3);
-  cursor: not-allowed;
-}
-
-.secondary {
-  border: 1px solid var(--ink);
-  background: none;
-  color: var(--ink);
-  min-height: 44px;
-}
-
-.secondary:hover {
-  background: var(--paper-deep);
-}
-
-/* Leaving the slot is quiet and stands apart from Confirm. */
-.clear {
+/* Leaving the slot stands apart from Confirm. */
+.leave {
   align-self: flex-start;
   margin-top: var(--s-1);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink-2);
-  font-size: var(--fs-sm);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.clear:hover {
-  color: var(--ink);
 }
 
 .visitor {
@@ -366,11 +289,7 @@
 }
 
 .swBooked {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--booked-a) 0 4px,
-    var(--booked-b) 4px 8px
-  );
+  background: var(--hatch);
   border-color: var(--rule-soft);
 }
 

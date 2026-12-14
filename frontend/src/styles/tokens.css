@@ -47,6 +47,8 @@
   --bar: #2b2426;
   --bar-ink: #f6ece9;
   --bar-ink-2: #cbb9b4;
+  /* Brick that reads on the charcoal bar: wordmark, focus ring. */
+  --bar-accent: #e0a39c;
 
   /* Brick: section band, selection, main action */
   --brick: #9e3b37;
@@ -54,6 +56,8 @@
   --brick-press: #772a27;
   --brick-tint: #f4e1dd;
   --brick-ink: #8f3430;
+  /* Text and icons set on a brick fill. */
+  --on-brick: #ffffff;
 
   /* Slot states */
   --free: var(--sheet);
@@ -61,6 +65,14 @@
   --booked-b: #f4e8e5;
   --closed: #e6d6d2;
   --ok: #3f6b4f;
+  --ok-tint: #e3ece5;
+
+  /* Anything that cannot be chosen: booked slots, impossible options. */
+  --hatch: repeating-linear-gradient(
+    135deg,
+    var(--booked-a) 0 5px,
+    var(--booked-b) 5px 10px
+  );
 
   /* Type */
   --font: 'Archivo', system-ui, sans-serif;
@@ -73,6 +85,8 @@
   --fs-lg: 1.375rem;
   --fs-xl: 2rem;
   --fs-display: clamp(2.5rem, 2rem + 1.6vw, 3.5rem);
+  /* Tracking of small uppercase labels and column heads. */
+  --track-caps: 0.08em;
 
   /* Space */
   --s-1: 4px;

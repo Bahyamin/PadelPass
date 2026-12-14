@@ -2,6 +2,7 @@ import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { Alert, PageHeader } from '../components/ui/index.js';
 import BookingPanel from './availability/BookingPanel.jsx';
 import DayStrip from './availability/DayStrip.jsx';
 import SlotGrid from './availability/SlotGrid.jsx';
@@ -148,9 +149,7 @@ export default function Availability() {
 
   return (
     <main className={s.page}>
-      <div className={s.band}>
-        <h1 className={s.bandTitle}>Court availability</h1>
-      </div>
+      <PageHeader title="Court availability" />
       <div className={s.layout}>
         <section className={s.board} aria-label="Courts of the day">
           <DayStrip days={days} value={day} onChange={chooseDay} />
@@ -162,11 +161,7 @@ export default function Availability() {
               <p className={s.dek}>{longDay(day)}</p>
             </div>
           )}
-          {error && (
-            <p role="alert" className={s.alert}>
-              {error}
-            </p>
-          )}
+          {error && <Alert className={s.alert}>{error}</Alert>}
           {grid && grid.slots.length > 0 && (
             <SlotGrid
               grid={grid}

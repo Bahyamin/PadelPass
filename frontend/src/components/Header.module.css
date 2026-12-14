@@ -24,7 +24,7 @@
 }
 
 .brand span {
-  color: #e0a39c;
+  color: var(--bar-accent);
 }
 
 .links {
@@ -74,7 +74,7 @@
 .out:focus-visible,
 .join:focus-visible,
 .brand:focus-visible {
-  outline-color: #e0a39c;
+  outline-color: var(--bar-accent);
 }
 
 .account {

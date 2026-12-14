@@ -1,0 +1,19 @@
+.alert {
+  max-width: 60ch;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid;
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+}
+
+.error {
+  border-color: var(--brick);
+  background: var(--brick-tint);
+  color: var(--brick-ink);
+}
+
+.success {
+  border-color: var(--ok);
+  background: var(--ok-tint);
+  color: var(--ok);
+}

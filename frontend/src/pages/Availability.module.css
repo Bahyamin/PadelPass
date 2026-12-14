@@ -5,24 +5,6 @@
   min-height: 560px;
 }
 
-/* The section band, like the coloured strip over a paper's sport pages. */
-.band {
-  display: flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 var(--s-6);
-  background: var(--brick);
-  color: #fff;
-}
-
-.bandTitle {
-  font-stretch: var(--condensed);
-  font-size: var(--fs-md);
-  font-weight: 750;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 .layout {
   flex: 1;
   min-height: 0;
@@ -86,11 +68,6 @@
 
 .alert {
   margin-bottom: var(--s-3);
-  padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--brick);
-  border-radius: var(--radius);
-  background: var(--brick-tint);
-  color: var(--brick-ink);
 }
 
 .skeleton {
@@ -160,9 +137,5 @@
   .dek {
     align-items: flex-start;
     text-align: left;
-  }
-
-  .band {
-    padding: 0 var(--s-4);
   }
 }

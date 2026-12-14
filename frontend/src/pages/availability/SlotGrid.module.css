@@ -28,7 +28,7 @@
   font-stretch: var(--condensed);
   font-size: var(--fs-sm);
   font-weight: 750;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
 }
 
@@ -139,7 +139,7 @@
 .selected:hover {
   background: var(--brick);
   border-color: var(--brick);
-  color: #fff;
+  color: var(--on-brick);
 }
 
 .selected:active {
@@ -161,11 +161,7 @@
 
 .booked {
   color: var(--ink-2);
-  background: repeating-linear-gradient(
-    135deg,
-    var(--booked-a) 0 5px,
-    var(--booked-b) 5px 10px
-  );
+  background: var(--hatch);
 }
 
 .closed {

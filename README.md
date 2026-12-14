@@ -40,12 +40,21 @@ frontend/src/
   App.jsx           the shared Header, then one route per page (SDD 5.2)
   auth/             session (AuthContext), route guard (RequireAuth), roles
   components/       components shared by several pages
+  components/ui/    building blocks of the interface: Button, Alert, PageHeader
   pages/            one component per page, with its test next to it
   styles/           tokens.css (colours, type, spacing) and base.css
   assets/fonts/     Archivo, self-hosted (variable weight and width)
 ```
 
 Styling: CSS Modules (`Name.module.css` next to its component) on top of the design tokens of `src/styles/tokens.css`, with [clsx](https://github.com/lukeed/clsx) for conditional class names. No CSS framework.
+
+The building blocks of `src/components/ui/` (import them from `components/ui/index.js`):
+
+| Component | Use |
+| --- | --- |
+| `<Button>` | `variant="primary"` (default: the one main action of a screen), `"secondary"` (a second choice beside it) or `"quiet"` (leaving or undoing, kept apart). With `to` (and `state`) it is a link; otherwise a `<button type="button">` unless `type="submit"`. |
+| `<Alert>` | `tone="error"` (default, `role="alert"`) or `"success"` (`role="status"`). `Feedback` uses it. |
+| `<PageHeader title>` | The brick band under the header, holding the page's `<h1>`. One per page. |
 
 - **`/book`** is the court availability board and the booking form in one page: the 15 days, the courts of the chosen day by 30-minute slots (times down, courts across), and a panel where a logged-in player sets the duration and the equipment, sees the price and confirms. The chosen day and slot live in the URL (`/book?date=&courtId=&start=`), so a visitor sent to the login page comes back to the same slot. The old address `/book/new?…` opens `/book` with the same slot.
 

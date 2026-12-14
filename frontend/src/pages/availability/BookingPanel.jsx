@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import clsx from 'clsx';
-import { Link } from 'react-router';
 import { callApiWithCode } from '../../api/client.js';
+import { Alert, Button } from '../../components/ui/index.js';
 import {
   COURT_TYPES,
   DURATIONS,
@@ -273,20 +273,11 @@ function BookingForm({
         </p>
       </section>
 
-      {(error || quoteError) && (
-        <p role="alert" className={s.alert}>
-          {error || quoteError}
-        </p>
-      )}
+      {(error || quoteError) && <Alert>{error || quoteError}</Alert>}
 
-      <button
-        type="button"
-        className={s.primary}
-        disabled={!priced || sending}
-        onClick={handleConfirm}
-      >
+      <Button disabled={!priced || sending} onClick={handleConfirm}>
         {sending ? 'Booking…' : 'Confirm the booking'}
-      </button>
+      </Button>
     </>
   );
 }
@@ -349,17 +340,17 @@ export default function BookingPanel({
               Log in to book {court.name} at {start}, rent equipment and see the
               price.
             </p>
-            <Link className={s.primary} to="/login" state={{ from: loginPath }}>
+            <Button to="/login" state={{ from: loginPath }}>
               Log in
-            </Link>
-            <Link className={s.secondary} to="/register">
+            </Button>
+            <Button variant="secondary" to="/register">
               Create an account
-            </Link>
+            </Button>
           </div>
         )}
-        <button type="button" className={s.clear} onClick={onClear}>
+        <Button variant="quiet" className={s.leave} onClick={onClear}>
           Choose another slot
-        </button>
+        </Button>
       </>
     );
   } else if (confirmed) {
@@ -378,23 +369,19 @@ export default function BookingPanel({
               .join(', ')}
           </p>
         )}
-        <Link className={s.secondary} to="/my-bookings">
+        <Button variant="secondary" to="/my-bookings">
           See my bookings
-        </Link>
-        <button type="button" className={s.clear} onClick={onClear}>
+        </Button>
+        <Button variant="quiet" className={s.leave} onClick={onClear}>
           Book another slot
-        </button>
+        </Button>
       </div>
     );
   } else {
     body = (
       <>
         <h2 className={s.title}>Your booking</h2>
-        {notice && (
-          <p role="alert" className={s.alert}>
-            {notice}
-          </p>
-        )}
+        {notice && <Alert>{notice}</Alert>}
         <p className={s.text}>
           Pick a free slot in the table. The price and the equipment you can
           rent show up here.
