@@ -76,11 +76,22 @@ textarea {
   border: 0;
 }
 
+/* Reduced motion: nothing moves (the nav underline, the 1px press), but
+   colour changes and the loading pulse, which only fades, stay: they tell
+   what happened without any movement. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    transition-property:
+      color, background-color, border-color, opacity !important;
   }
+}
+
+/* The press states give the feedback: no grey flash over a tapped control. */
+a,
+button,
+label,
+summary {
+  -webkit-tap-highlight-color: transparent;
 }

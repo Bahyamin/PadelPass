@@ -129,20 +129,29 @@
     color var(--fast) var(--ease-out);
 }
 
-.free:hover {
-  border-color: var(--ink-2);
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .free:hover {
+    border-color: var(--ink-2);
+    background: var(--free-hover);
+  }
 }
 
 .free:active {
   background: var(--paper-deep);
 }
 
-.selected,
-.selected:hover {
+.selected {
   background: var(--brick);
   border-color: var(--brick);
   color: var(--on-brick);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .selected:hover {
+    background: var(--brick);
+    border-color: var(--brick);
+    color: var(--on-brick);
+  }
 }
 
 .selected:active {
@@ -150,11 +159,18 @@
 }
 
 /* The rest of the chosen duration, below the selected start. */
-.span,
-.span:hover {
+.span {
   background: var(--brick-tint);
   border-color: var(--brick-tint);
   color: var(--brick-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .span:hover {
+    background: var(--brick-tint);
+    border-color: var(--brick-tint);
+    color: var(--brick-ink);
+  }
 }
 
 .short {

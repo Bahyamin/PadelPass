@@ -139,9 +139,11 @@
   text-decoration: none;
 }
 
-.who:hover {
-  color: var(--brick-ink);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .who:hover {
+    color: var(--brick-ink);
+    text-decoration: underline;
+  }
 }
 
 .meta {

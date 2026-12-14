@@ -23,8 +23,10 @@
   transition: border-color var(--fast) var(--ease-out);
 }
 
-.input:hover {
-  border-color: var(--ink-3);
+@media (hover: hover) and (pointer: fine) {
+  .input:hover {
+    border-color: var(--ink-3);
+  }
 }
 
 .input:focus-visible {

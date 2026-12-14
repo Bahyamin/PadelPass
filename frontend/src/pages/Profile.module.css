@@ -59,9 +59,11 @@
   text-decoration-color: var(--ink-faint);
 }
 
-.export:hover {
-  color: var(--brick-ink);
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .export:hover {
+    color: var(--brick-ink);
+    text-decoration-color: currentColor;
+  }
 }
 
 .question {

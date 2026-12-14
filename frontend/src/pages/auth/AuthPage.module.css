@@ -44,9 +44,11 @@
   text-decoration-color: var(--ink-faint);
 }
 
-.links a:hover {
-  color: var(--brick-ink);
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover {
+    color: var(--brick-ink);
+    text-decoration-color: currentColor;
+  }
 }
 
 /* Two fields side by side (first and last name). */

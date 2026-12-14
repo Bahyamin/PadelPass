@@ -46,8 +46,10 @@
   transition: color var(--fast) var(--ease-out);
 }
 
-.link:hover {
-  color: var(--bar-ink);
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--bar-ink);
+  }
 }
 
 .link::after {
@@ -94,7 +96,7 @@
 .out,
 .join {
   padding: 6px var(--s-3);
-  border: 1px solid #6b5c5a;
+  border: 1px solid var(--bar-rule);
   border-radius: var(--radius);
   background: none;
   color: var(--bar-ink);
@@ -104,13 +106,21 @@
   cursor: pointer;
   transition:
     background-color var(--fast) var(--ease-out),
-    border-color var(--fast) var(--ease-out);
+    border-color var(--fast) var(--ease-out),
+    transform var(--fast) var(--ease-out);
 }
 
-.out:hover,
-.join:hover {
-  border-color: var(--bar-ink-2);
-  background: rgb(255 255 255 / 0.06);
+.out:active,
+.join:active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .out:hover,
+  .join:hover {
+    border-color: var(--bar-ink-2);
+    background: rgb(255 255 255 / 0.06);
+  }
 }
 
 @media (max-width: 700px) {

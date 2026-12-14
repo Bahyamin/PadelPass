@@ -23,8 +23,14 @@
   border-right: 0;
 }
 
-.day:hover {
-  background: var(--paper-deep);
+@media (hover: hover) and (pointer: fine) {
+  .day:hover {
+    background: var(--paper-deep);
+  }
+}
+
+.day:not(.on):active {
+  background: var(--rule);
 }
 
 .day:focus-visible {
@@ -43,10 +49,16 @@
   line-height: 1.1;
 }
 
-.on,
-.on:hover {
+.on {
   background: var(--ink);
   color: var(--bar-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .on:hover {
+    background: var(--ink);
+    color: var(--bar-ink);
+  }
 }
 
 .on .date {

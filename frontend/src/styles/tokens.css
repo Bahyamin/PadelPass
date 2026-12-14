@@ -50,6 +50,8 @@
   --bar: #2b2426;
   --bar-ink: #f6ece9;
   --bar-ink-2: #cbb9b4;
+  /* The outline of the buttons on the bar (Log out, Log in). */
+  --bar-rule: #6b5c5a;
   /* Brick that reads on the charcoal bar: wordmark, focus ring. */
   --bar-accent: #e0a39c;
 
@@ -64,6 +66,8 @@
 
   /* Slot states */
   --free: var(--sheet);
+  /* A free slot under the pointer: a touch brighter than the sheet. */
+  --free-hover: #ffffff;
   --booked-a: #ecdcd8;
   --booked-b: #f4e8e5;
   --closed: #e6d6d2;

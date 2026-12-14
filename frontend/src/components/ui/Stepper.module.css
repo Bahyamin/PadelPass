@@ -19,8 +19,14 @@
   transition: background-color var(--fast) var(--ease-out);
 }
 
-.stepper button:hover:not(:disabled) {
-  background: var(--paper-deep);
+@media (hover: hover) and (pointer: fine) {
+  .stepper button:hover:not(:disabled) {
+    background: var(--paper-deep);
+  }
+}
+
+.stepper button:active:not(:disabled) {
+  background: var(--rule);
 }
 
 .stepper button:disabled {

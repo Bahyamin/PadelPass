@@ -27,8 +27,10 @@
   text-decoration-color: var(--ink-faint);
 }
 
-.link:hover {
-  color: var(--brick-ink);
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--brick-ink);
+  }
 }
 
 .nowrap {

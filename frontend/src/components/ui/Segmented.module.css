@@ -47,8 +47,14 @@
   border-left: 1px solid var(--ink);
 }
 
-.segment:hover {
-  background: var(--paper-deep);
+@media (hover: hover) and (pointer: fine) {
+  .segment:hover {
+    background: var(--paper-deep);
+  }
+}
+
+.segment:not(.on, .off):active {
+  background: var(--rule);
 }
 
 .segment:has(input:focus-visible) {
@@ -56,17 +62,30 @@
   outline-offset: -3px;
 }
 
-.on,
-.on:hover {
+.on {
   background: var(--ink);
   color: var(--bar-ink);
 }
 
-.off,
-.off:hover {
+@media (hover: hover) and (pointer: fine) {
+  .on:hover {
+    background: var(--ink);
+    color: var(--bar-ink);
+  }
+}
+
+.off {
   background: var(--hatch);
   color: var(--ink-3);
   cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .off:hover {
+    background: var(--hatch);
+    color: var(--ink-3);
+    cursor: not-allowed;
+  }
 }
 
 .hint {

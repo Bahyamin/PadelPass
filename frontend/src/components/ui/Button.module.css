@@ -31,8 +31,10 @@
   text-transform: uppercase;
 }
 
-.primary:hover:not(:disabled) {
-  background: var(--brick-hover);
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover:not(:disabled) {
+    background: var(--brick-hover);
+  }
 }
 
 .primary:active:not(:disabled) {
@@ -57,8 +59,10 @@
   letter-spacing: 0.04em;
 }
 
-.secondary:hover:not(:disabled) {
-  background: var(--paper-deep);
+@media (hover: hover) and (pointer: fine) {
+  .secondary:hover:not(:disabled) {
+    background: var(--paper-deep);
+  }
 }
 
 .secondary:active:not(:disabled) {
@@ -84,8 +88,15 @@
   text-underline-offset: 0.2em;
 }
 
-.quiet:hover:not(:disabled) {
+@media (hover: hover) and (pointer: fine) {
+  .quiet:hover:not(:disabled) {
+    color: var(--ink);
+  }
+}
+
+.quiet:active:not(:disabled) {
   color: var(--ink);
+  transform: translateY(1px);
 }
 
 /* In a table row: lower, smaller text. After the variants to win. */

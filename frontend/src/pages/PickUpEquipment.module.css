@@ -55,8 +55,14 @@
   transition: background-color var(--fast) var(--ease-out);
 }
 
-.item:hover {
-  background: var(--paper-deep);
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    background: var(--paper-deep);
+  }
+}
+
+.item:not(.on, .away):has(input:enabled):active {
+  background: var(--rule);
 }
 
 .item:has(input:focus-visible) {
@@ -64,10 +70,16 @@
   outline-offset: 2px;
 }
 
-.on,
-.on:hover {
+.on {
   background: var(--ink);
   color: var(--bar-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .on:hover {
+    background: var(--ink);
+    color: var(--bar-ink);
+  }
 }
 
 /* Full: the other items of the type wait. */
@@ -78,13 +90,22 @@
 }
 
 /* Not in the shelf (rented, damaged...): hatched. */
-.away,
-.away:hover {
+.away {
   border-color: var(--rule);
   background: var(--hatch);
   color: var(--ink-3);
   font-weight: 500;
   cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .away:hover {
+    border-color: var(--rule);
+    background: var(--hatch);
+    color: var(--ink-3);
+    font-weight: 500;
+    cursor: not-allowed;
+  }
 }
 
 /* The return: one row of choices per item. */
