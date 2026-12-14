@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import clsx from 'clsx';
-import { Alert, Button, Page, Section, Table } from '../components/ui';
+import {
+  Alert,
+  Button,
+  Page,
+  Question,
+  Section,
+  Table,
+} from '../components/ui';
 import s from './MyBookings.module.css';
 
 const STATUS_LABELS = {
@@ -264,19 +271,17 @@ export default function MyBookings() {
       {error && <Alert>{error}</Alert>}
       {message && <Alert tone="success">{message}</Alert>}
       {toCancel && (
-        <section aria-label="Cancel a booking" className={s.confirm}>
-          <p>
-            {`Cancel your booking of ${dayLabel(toCancel.date)}, ` +
-              `${toCancel.start} - ${toCancel.end}, ${toCancel.courtName}? ` +
-              'The slot will be free for other players.'}
-          </p>
-          <div className={s.confirmActions}>
-            <Button onClick={confirmCancel}>Yes, cancel the booking</Button>
-            <Button variant="secondary" onClick={() => setToCancel(null)}>
-              Keep my booking
-            </Button>
-          </div>
-        </section>
+        <Question
+          label="Cancel a booking"
+          confirm="Yes, cancel the booking"
+          cancel="Keep my booking"
+          onConfirm={confirmCancel}
+          onCancel={() => setToCancel(null)}
+        >
+          {`Cancel your booking of ${dayLabel(toCancel.date)}, ` +
+            `${toCancel.start} - ${toCancel.end}, ${toCancel.courtName}? ` +
+            'The slot will be free for other players.'}
+        </Question>
       )}
       {!bookings && !error && <p className={s.empty}>Loading…</p>}
       {bookings && (

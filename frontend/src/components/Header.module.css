@@ -1,4 +1,5 @@
 .bar {
+  position: relative;
   background: var(--bar);
   color: var(--bar-ink);
 }
@@ -73,7 +74,8 @@
 .link:focus-visible,
 .out:focus-visible,
 .join:focus-visible,
-.brand:focus-visible {
+.brand:focus-visible,
+.skip:focus-visible {
   outline-color: var(--bar-accent);
 }
 
@@ -124,4 +126,24 @@
   .account {
     padding-bottom: var(--s-2);
   }
+}
+
+/* The first stop of the keyboard: hidden until it has the focus, then on
+   the bar, so the nav links can be skipped. */
+.skip {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  z-index: 10;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
 }

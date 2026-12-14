@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Feedback from '../components/Feedback.jsx';
-import { Alert, Button, Field, Page, Section, Table } from '../components/ui';
+import {
+  Alert,
+  Button,
+  Field,
+  Page,
+  Question,
+  Section,
+  Table,
+} from '../components/ui';
 import s from './AdminSettings.module.css';
 
 const DAY_NAMES = [
@@ -155,11 +163,16 @@ function OpeningHours() {
   );
 }
 
+// "Monday 08:00-17:00", to name a rule in a button or a question.
+const ruleName = (rule) =>
+  `${DAY_NAMES[rule.dayOfWeek]} ${rule.startTime}-${rule.endTime}`;
+
 function PricingRules() {
   const [rules, setRules] = useState([]);
   const [form, setForm] = useState(EMPTY_RULE);
   const [editingId, setEditingId] = useState(null);
   const [feedback, setFeedback] = useState({});
+  const [toDelete, setToDelete] = useState(null);
 
   async function reload() {
     const [data, error] = await callApi('/api/admin/pricing-rules');
@@ -209,6 +222,7 @@ function PricingRules() {
   }
 
   async function handleDelete(rule) {
+    setToDelete(null);
     const [, error] = await callApi(
       `/api/admin/pricing-rules/${rule.id}`,
       'DELETE',
@@ -247,11 +261,19 @@ function PricingRules() {
                   <Button
                     variant="secondary"
                     size="small"
+                    aria-label={`Edit the rule ${ruleName(rule)}`}
                     onClick={() => startEditing(rule)}
                   >
                     Edit
                   </Button>
-                  <Button variant="quiet" onClick={() => handleDelete(rule)}>
+                  <Button
+                    variant="quiet"
+                    aria-label={`Delete the rule ${ruleName(rule)}`}
+                    onClick={() => {
+                      setFeedback({});
+                      setToDelete(rule);
+                    }}
+                  >
                     Delete
                   </Button>
                 </div>
@@ -260,6 +282,20 @@ function PricingRules() {
           ))}
         </tbody>
       </Table>
+
+      {toDelete && (
+        <Question
+          label="Delete a pricing rule"
+          confirm="Yes, delete the rule"
+          cancel="Keep the rule"
+          onConfirm={() => handleDelete(toDelete)}
+          onCancel={() => setToDelete(null)}
+        >
+          {`Delete the rule ${ruleName(toDelete)} ` +
+            `(${toDelete.pricePerHour} EUR per hour)? Bookings already made ` +
+            'keep their price.'}
+        </Question>
+      )}
 
       <form
         onSubmit={handleSubmit}

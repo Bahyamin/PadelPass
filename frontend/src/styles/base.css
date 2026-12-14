@@ -53,6 +53,12 @@ a {
   outline-offset: 2px;
 }
 
+/* Titles and regions that receive the focus from the app (after a move
+   or a question) are not controls: no ring around them. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
 input,
 textarea {
   caret-color: var(--brick);

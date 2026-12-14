@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import clsx from 'clsx';
+import PropTypes from 'prop-types';
 import { Alert, Button, Field, Page, Section, Table } from '../components/ui';
 import s from './EquipmentInventory.module.css';
 
@@ -107,6 +108,46 @@ function AddItemForm({ type, onAdd }) {
     </form>
   );
 }
+
+// The status of an item on the shelf. A new status waits in the select
+// until "Save": marking an item lost or damaged takes it out of the stock.
+function ItemStatus({ item, onSave }) {
+  const [status, setStatus] = useState(item.status);
+  return (
+    <div className={s.statusCell}>
+      <select
+        aria-label={`Status of ${item.code}`}
+        value={status}
+        onChange={(e) => setStatus(e.target.value)}
+        className={clsx(s.status, s[status])}
+      >
+        {STATUSES.map((value) => (
+          <option key={value} value={value}>
+            {STATUS_LABELS[value]}
+          </option>
+        ))}
+      </select>
+      {status !== item.status && (
+        <Button
+          variant="secondary"
+          size="small"
+          aria-label={`Save the status of ${item.code}`}
+          onClick={() => onSave(item, status)}
+        >
+          Save
+        </Button>
+      )}
+    </div>
+  );
+}
+
+ItemStatus.propTypes = {
+  item: PropTypes.shape({
+    code: PropTypes.string.isRequired,
+    status: PropTypes.string.isRequired,
+  }).isRequired,
+  onSave: PropTypes.func.isRequired,
+};
 
 // Equipment inventory of the equipment manager (FR-26, UC-13): create and
 // edit the types (name, category, rental price, damage fee), add items with
@@ -242,20 +283,7 @@ export default function EquipmentInventory() {
                               {STATUS_LABELS.RENTED}
                             </span>
                           ) : (
-                            <select
-                              aria-label={`Status of ${item.code}`}
-                              value={item.status}
-                              onChange={(e) =>
-                                changeStatus(item, e.target.value)
-                              }
-                              className={clsx(s.status, s[item.status])}
-                            >
-                              {STATUSES.map((status) => (
-                                <option key={status} value={status}>
-                                  {STATUS_LABELS[status]}
-                                </option>
-                              ))}
-                            </select>
+                            <ItemStatus item={item} onSave={changeStatus} />
                           )}
                         </td>
                       </tr>

@@ -116,7 +116,9 @@ describe('Dashboard page', () => {
     cleanup();
 
     renderApp('/', 'STAFF');
-    expect(await screen.findByText('Hello Ada')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Daily planning' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Dashboard' })).toBeNull();
   });
 });

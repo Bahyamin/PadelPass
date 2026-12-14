@@ -5,7 +5,15 @@ import StaffRow, {
   fullName,
   roleLabel,
 } from '../components/StaffRow.jsx';
-import { Alert, Button, Field, Page, Section, Table } from '../components/ui';
+import {
+  Alert,
+  Button,
+  Field,
+  Page,
+  Question,
+  Section,
+  Table,
+} from '../components/ui';
 import s from './AdminStaff.module.css';
 
 const FIELDS = [
@@ -50,6 +58,8 @@ export default function AdminStaff() {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  // The account waiting for "Deactivate?".
+  const [toDeactivate, setToDeactivate] = useState(null);
 
   useEffect(() => {
     callApi('/api/admin/staff', 'GET').then(([data, loadError]) => {
@@ -89,7 +99,16 @@ export default function AdminStaff() {
         (a.isActive ? 'reactivated.' : 'deactivated.'),
     );
 
+  // A deactivation is asked first; a reactivation is done at once.
+  function askToggle(account) {
+    if (!account.isActive) return toggleActive(account);
+    setError('');
+    setMessage('');
+    setToDeactivate(account);
+  }
+
   async function change(account, body, success) {
+    setToDeactivate(null);
     const [updated, changeError] = await callApi(
       `/api/admin/staff/${account.id}`,
       'PATCH',
@@ -111,28 +130,43 @@ export default function AdminStaff() {
         {accounts === null ? (
           <p className={s.note}>Loading…</p>
         ) : (
-          <Table stacked>
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Email</th>
-                <th scope="col">Role</th>
-                <th scope="col">Status</th>
-                <th scope="col">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {accounts.map((account) => (
-                <StaffRow
-                  key={account.id}
-                  account={account}
-                  isOwn={account.id === user.id}
-                  onChangeRole={changeRole}
-                  onToggleActive={toggleActive}
-                />
-              ))}
-            </tbody>
-          </Table>
+          <div className={s.list}>
+            <Table stacked>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {accounts.map((account) => (
+                  <StaffRow
+                    key={account.id}
+                    account={account}
+                    isOwn={account.id === user.id}
+                    onChangeRole={changeRole}
+                    onToggleActive={askToggle}
+                  />
+                ))}
+              </tbody>
+            </Table>
+            {toDeactivate && (
+              <Question
+                label="Deactivate an account"
+                confirm={`Deactivate ${fullName(toDeactivate)}`}
+                cancel="Keep the account"
+                onConfirm={() => toggleActive(toDeactivate)}
+                onCancel={() => setToDeactivate(null)}
+              >
+                {`Deactivate the account of ${fullName(toDeactivate)}? ` +
+                  'They are logged out and can no longer log in. You can ' +
+                  'reactivate the account later.'}
+              </Question>
+            )}
+          </div>
         )}
 
         <Section title="New staff account" className={s.side}>

@@ -32,22 +32,6 @@
   font-size: var(--fs-md);
 }
 
-.confirm {
-  display: grid;
-  gap: var(--s-4);
-  max-width: 60rem;
-  padding: var(--s-4) var(--s-5);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--sheet);
-}
-
-.confirmActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-3);
-}
-
 .empty {
   color: var(--ink-2);
 }

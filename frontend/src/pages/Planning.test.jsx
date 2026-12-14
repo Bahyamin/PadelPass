@@ -173,7 +173,9 @@ describe('Daily planning page', () => {
       'GET /api/users/me': { status: 200, body: ada },
     });
     renderApp('/');
-    expect(await screen.findByText('Hello Ada')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Court availability' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Daily planning' })).toBeNull();
   });
 });

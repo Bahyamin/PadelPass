@@ -54,10 +54,11 @@ The building blocks of `src/components/ui/` (import them from `components/ui/ind
 | --- | --- |
 | `<Button>` | `variant="primary"` (default: the one main action of a screen), `"secondary"` (a second choice beside it) or `"quiet"` (leaving or undoing, kept apart). With `to` (and `state`) it is a link; otherwise a `<button type="button">` unless `type="submit"`. |
 | `<Alert>` | `tone="error"` (default, `role="alert"`) or `"success"` (`role="status"`). `Feedback` uses it. |
-| `<PageHeader title>` | The brick band under the header, holding the page's `<h1>`. One per page. |
+| `<PageHeader title>` | The brick band under the header, holding the page's `<h1>`. One per page. It names the browser tab ("My bookings — PadelBook") and, after a move inside the app, takes the focus so a screen reader announces the new page. |
 | `<Field label>` | A labelled input (or `as="select"`, with the options as children); `hint` and `error` are shown under it and tied to it with `aria-describedby` (`error` also sets `aria-invalid` and is read at once). Other props go to the `<input>`. |
 | `<Checkbox label>` | A checkbox with its sentence beside it. Other props go to the `<input>`. |
 | `<Page title width>` | A page: the `PageHeader` band, then the content with the page padding; `width` is `narrow`, `medium` or `full` (default). |
+| `<Question label confirm cancel onConfirm onCancel busy>` | The question asked before a change that cannot be undone: the sentence, the brick answer that does it and the one that backs out. It takes the focus when it appears. |
 | `<Section title>` | A part of a page under its `<h2>`; the `<section>` is a region named by the title. |
 | `<Table caption>` | A table in the results style, scrolling sideways on a narrow screen. A cell with `data-align="end"` is right-aligned. With `stacked`, each row becomes a block under 700px wide, each cell with its `data-label` in front. |
 | `<Segmented legend name options value onChange>` | A choice between a few options side by side (radios underneath); an option can be `disabled`, `hint` says why, `plain` gives the legend the look of a field label, `hideLegend` keeps it for screen readers only. |
@@ -69,7 +70,9 @@ The building blocks of `src/components/ui/` (import them from `components/ui/ind
 
 - **The front desk pages** use them too: `/staff/planning` is a timeline (courts down, 30-minute columns across, the court names fixed while it scrolls), each booking a block linking to its details; `/staff/book` has the player or guest on one side and the slot on the other; `/staff/bookings/:id` shows the booking and its payment beside the equipment; the pick-up ticks items as tiles, the return asks OK, damaged or missing for each item. Every button that records something (book, mark as paid, pick-up, return) waits while its request is sent, so the desk cannot record it twice.
 
-- **The administrator pages** follow: `/admin/dashboard` puts the totals of the period in a row of figures (the revenue first and largest) and the occupancy of each court as gauges (native `<meter>` elements with the rate and the hours beside them), one block per court on a phone; `/admin/equipment` shows each type with its form beside its items, and the code of an item opens its rental history; `/admin/settings` puts the opening hours beside the booking parameters, then the pricing rules; `/admin/courts` lists the courts with the closure form beside them; `/admin/staff` lists the accounts beside the form of a new one. Row buttons show a short word ("Edit", "Deactivate") and carry the full name for screen readers.
+- **The administrator pages** follow: `/admin/dashboard` puts the totals of the period in a row of figures (the revenue first and largest) and the occupancy of each court as gauges (native `<meter>` elements with the rate and the hours beside them), one block per court on a phone; `/admin/equipment` shows each type with its form beside its items, and the code of an item opens its rental history; `/admin/settings` puts the opening hours beside the booking parameters, then the pricing rules; `/admin/courts` lists the courts with the closure form beside them; `/admin/staff` lists the accounts beside the form of a new one. Row buttons show a short word ("Edit", "Deactivate") and carry the full name for screen readers. What cannot be undone asks first (`Question`): closing a court, deactivating a court or an account, deleting a pricing rule; a new role or item status waits in its select until **Save**.
+
+- **On every page**, "Skip to content" is the first stop of the keyboard, the tab is named after the page, and the fields and selects have a 3:1 border (`--control-border`).
 
 - **The account pages** (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`) share one frame, `pages/auth/AuthPage.jsx`: the brick band with the title, the form in one column, and the other links under it.
 
@@ -187,7 +190,7 @@ Protected routes use two middlewares: `authenticate` (valid JWT cookie, else `40
 | Staff | `STAFF`, `EQUIPMENT_MANAGER`, `ADMIN` | `/api/staff/*`: `403 FORBIDDEN` for `PLAYER` |
 | Admin | `ADMIN` | `/api/admin/*`: `403 FORBIDDEN` for `PLAYER`, `STAFF` and `EQUIPMENT_MANAGER` |
 
-`backend/tests/integration/roleAccess.test.js` checks this matrix for every route and every role: **add each new route to it**. In the front end, `<RequireAuth roles={ADMIN}>` (lists in `src/auth/roles.js`) sends a user without the role to the home page, and the home page only shows the links of the user's role.
+`backend/tests/integration/roleAccess.test.js` checks this matrix for every route and every role: **add each new route to it**. In the front end, `<RequireAuth roles={ADMIN}>` (lists in `src/auth/roles.js`) sends a user without the role to `/`, which opens the page of the role (`homeOf` in `src/auth/roles.js`: the court board for a visitor or a player, `/staff/planning` for the desk, `/admin/equipment` for the equipment manager, `/admin/dashboard` for the administrator); logging in and the wordmark lead there too. The header only shows the links of the user's role.
 
 ### PATCH /api/users/me — change my profile (player)
 

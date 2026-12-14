@@ -9,6 +9,7 @@ import {
   Field,
   Page,
   PageHeader,
+  Question,
   Section,
   Segmented,
   Stepper,
@@ -280,5 +281,57 @@ describe('Page, Section and Table', () => {
     expect(screen.getByRole('table', { name: 'Next games' })).toBeTruthy();
     expect(propErrors(Page, {})).toHaveLength(1);
     expect(propErrors(Section, {})).toHaveLength(1);
+  });
+});
+
+describe('Question', () => {
+  it('takes the focus and answers with its two buttons', () => {
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <Question
+        label="Delete a rule"
+        confirm="Yes, delete"
+        cancel="Keep it"
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+      >
+        Delete the rule?
+      </Question>,
+    );
+
+    const region = screen.getByRole('region', { name: 'Delete a rule' });
+    expect(document.activeElement).toBe(region);
+    expect(region.textContent).toContain('Delete the rule?');
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  it('cannot be confirmed twice while its request is sent', () => {
+    render(
+      <Question
+        label="Close"
+        confirm="Yes, close"
+        cancel="Go back"
+        onConfirm={() => {}}
+        onCancel={() => {}}
+        busy
+      >
+        Close?
+      </Question>,
+    );
+    expect(screen.getByRole('button', { name: 'Yes, close' }).disabled).toBe(
+      true,
+    );
+    expect(propErrors(Question, {})).toHaveLength(6);
+  });
+});
+
+describe('PageHeader', () => {
+  it('names the browser tab after the page', () => {
+    render(<PageHeader title="My bookings" />);
+    expect(document.title).toBe('My bookings — PadelBook');
   });
 });

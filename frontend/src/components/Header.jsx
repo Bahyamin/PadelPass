@@ -66,6 +66,16 @@ export default function Header() {
 
   return (
     <header className={s.bar} ref={bar}>
+      <a
+        href="#main"
+        className={s.skip}
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <nav aria-label="Main" className={s.nav}>
         <Link to="/" className={s.brand}>
           Padel<span>Book</span>

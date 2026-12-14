@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 describe('login, protected page and logout', () => {
-  it('logs in and redirects to the home page, which greets the user', async () => {
+  it('logs in and opens the page of the player', async () => {
     const fetchMock = fakeApi({
       ...health,
       'GET /api/users/me': { status: 401, body: {} },
@@ -38,7 +38,9 @@ describe('login, protected page and logout', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
-    expect(await screen.findByText('Hello Ada')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Court availability' }),
+    ).toBeTruthy();
     const loginCall = fetchMock.mock.calls.find(
       ([url]) => url === '/api/auth/login',
     );

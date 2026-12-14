@@ -1,4 +1,7 @@
 .scroller {
+  /* Holds the visually hidden words of the cells, which are positioned
+     absolutely: without it they escape and the page scrolls sideways. */
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;

@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Feedback from '../components/Feedback.jsx';
-import { Alert, Button, Field, Page, Section, Table } from '../components/ui';
+import {
+  Alert,
+  Button,
+  Field,
+  Page,
+  Question,
+  Section,
+  Table,
+} from '../components/ui';
 import s from './AdminCourts.module.css';
 
 const TYPE_LABELS = { INDOOR: 'Indoor', OUTDOOR: 'Outdoor' };
@@ -62,6 +70,10 @@ export default function AdminCourts() {
   const [closure, setClosure] = useState(EMPTY_CLOSURE);
   const [closureError, setClosureError] = useState('');
   const [closed, setClosed] = useState(null);
+  // The court waiting for "Deactivate?", and whether "Close?" is asked.
+  const [toDeactivate, setToDeactivate] = useState(null);
+  const [askClose, setAskClose] = useState(false);
+  const [closing, setClosing] = useState(false);
 
   async function reload() {
     const [data, error] = await callApi('/api/admin/courts');
@@ -99,6 +111,7 @@ export default function AdminCourts() {
   }
 
   async function setActive(court, isActive) {
+    setToDeactivate(null);
     const [, error] = await callApi(`/api/admin/courts/${court.id}`, 'PATCH', {
       isActive,
     });
@@ -109,14 +122,23 @@ export default function AdminCourts() {
     await reload();
   }
 
-  async function handleClose(event) {
+  // The form only asks the question; the closure is sent once it is answered.
+  function handleClose(event) {
     event.preventDefault();
     setClosed(null);
+    setClosureError('');
+    setAskClose(true);
+  }
+
+  async function confirmClose() {
+    setClosing(true);
     const [data, error] = await callApi(
       `/api/admin/courts/${closure.courtId}/closures`,
       'POST',
       { start: closure.start, end: closure.end, reason: closure.reason },
     );
+    setClosing(false);
+    setAskClose(false);
     setClosureError(error ?? '');
     if (!data) return;
     setClosed(data);
@@ -126,8 +148,13 @@ export default function AdminCourts() {
 
   const closureField = (name) => ({
     value: closure[name],
-    onChange: (e) => setClosure({ ...closure, [name]: e.target.value }),
+    onChange: (e) => {
+      setAskClose(false);
+      setClosure({ ...closure, [name]: e.target.value });
+    },
   });
+
+  const closureCourt = courts.find((c) => String(c.id) === closure.courtId);
 
   return (
     <Page title="Courts and closures" className={s.page}>
@@ -184,7 +211,11 @@ export default function AdminCourts() {
                         variant={court.isActive ? 'quiet' : 'secondary'}
                         size="small"
                         aria-label={`${court.isActive ? 'Deactivate' : 'Reactivate'} ${court.name}`}
-                        onClick={() => setActive(court, !court.isActive)}
+                        onClick={() =>
+                          court.isActive
+                            ? setToDeactivate(court)
+                            : setActive(court, true)
+                        }
                       >
                         {court.isActive ? 'Deactivate' : 'Reactivate'}
                       </Button>
@@ -194,6 +225,19 @@ export default function AdminCourts() {
               ))}
             </tbody>
           </Table>
+
+          {toDeactivate && (
+            <Question
+              label="Deactivate a court"
+              confirm={`Deactivate ${toDeactivate.name}`}
+              cancel="Keep it open"
+              onConfirm={() => setActive(toDeactivate, false)}
+              onCancel={() => setToDeactivate(null)}
+            >
+              {`Deactivate ${toDeactivate.name}? Players will no longer see it ` +
+                'in the grid. You can reactivate it later.'}
+            </Question>
+          )}
 
           <form
             onSubmit={handleSubmit}
@@ -271,10 +315,27 @@ export default function AdminCourts() {
               {...closureField('reason')}
             />
             {closureError && <Alert>{closureError}</Alert>}
-            <Button type="submit" className={s.start}>
-              Close the court
-            </Button>
+            {!askClose && (
+              <Button type="submit" className={s.start}>
+                Close the court
+              </Button>
+            )}
           </form>
+          {askClose && (
+            <Question
+              label="Confirm the closure"
+              confirm="Yes, close the court"
+              cancel="Go back"
+              onConfirm={confirmClose}
+              onCancel={() => setAskClose(false)}
+              busy={closing}
+            >
+              {`Close ${closureCourt?.name ?? 'this court'} from ` +
+                `${showTime(closure.start)} to ${showTime(closure.end)}? ` +
+                'Every confirmed booking in this period will be cancelled and ' +
+                'its player emailed. This cannot be undone.'}
+            </Question>
+          )}
           {closed && (
             <ClosureResult
               closure={closed}

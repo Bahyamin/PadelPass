@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import { Button } from './ui';
@@ -19,7 +20,8 @@ export const fullName = (account) => `${account.firstName} ${account.lastName}`;
 // email, role and status, and the actions on the account. The component only
 // shows; the page decides what the actions do (onChangeRole, onToggleActive).
 // The administrator's own account (isOwn) has no action, so the club always
-// keeps an administrator.
+// keeps an administrator. A new role waits in the select until "Save", so a
+// slip of the mouse or an arrow key does not change anyone's rights.
 export default function StaffRow({
   account,
   isOwn,
@@ -27,6 +29,7 @@ export default function StaffRow({
   onToggleActive,
 }) {
   const name = fullName(account);
+  const [role, setRole] = useState(account.role);
   return (
     <tr className={clsx(!account.isActive && s.off)}>
       <td className={s.name}>{name}</td>
@@ -37,18 +40,30 @@ export default function StaffRow({
         {isOwn ? (
           roleLabel(account.role)
         ) : (
-          <select
-            className={s.select}
-            aria-label={`Role of ${name}`}
-            value={account.role}
-            onChange={(e) => onChangeRole(account, e.target.value)}
-          >
-            {STAFF_ROLES.map((r) => (
-              <option key={r.value} value={r.value}>
-                {r.label}
-              </option>
-            ))}
-          </select>
+          <div className={s.role}>
+            <select
+              className={s.select}
+              aria-label={`Role of ${name}`}
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+            >
+              {STAFF_ROLES.map((r) => (
+                <option key={r.value} value={r.value}>
+                  {r.label}
+                </option>
+              ))}
+            </select>
+            {role !== account.role && (
+              <Button
+                variant="secondary"
+                size="small"
+                aria-label={`Save the role of ${name}`}
+                onClick={() => onChangeRole(account, role)}
+              >
+                Save
+              </Button>
+            )}
+          </div>
         )}
       </td>
       <td

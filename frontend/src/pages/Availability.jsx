@@ -148,7 +148,7 @@ export default function Availability() {
   )}`;
 
   return (
-    <main className={s.page}>
+    <main id="main" tabIndex={-1} className={s.page}>
       <PageHeader title="Court availability" />
       <div className={s.layout}>
         <section className={s.board} aria-label="Courts of the day">

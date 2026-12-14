@@ -35,7 +35,7 @@
 .time {
   min-height: 36px;
   padding: 0 var(--s-2);
-  border: 1px solid var(--ink-faint);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   background: var(--sheet);
   color: var(--ink);

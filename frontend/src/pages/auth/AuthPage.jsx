@@ -14,7 +14,7 @@ export default function AuthPage({
   children,
 }) {
   return (
-    <main>
+    <main id="main" tabIndex={-1}>
       <PageHeader title={title} />
       <div className={clsx(s.column, wide && s.wide)}>
         {intro && <p className={s.intro}>{intro}</p>}

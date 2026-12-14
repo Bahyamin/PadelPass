@@ -166,7 +166,7 @@ describe('Club settings page', () => {
     });
     await renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Edit the rule/ }));
     const form = screen.getByRole('form', { name: 'Pricing rule' });
     expect(within(form).getByLabelText('From').value).toBe('17:00');
     fireEvent.change(within(form).getByLabelText('Price per hour (EUR)'), {
@@ -192,7 +192,13 @@ describe('Club settings page', () => {
     });
     await renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Delete the rule/ }));
+    expect(
+      fetchMock.mock.calls.some(([, options]) => options?.method === 'DELETE'),
+    ).toBe(false);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Yes, delete the rule' }),
+    );
 
     expect(
       await within(section('Pricing rules')).findByText('Rule deleted'),

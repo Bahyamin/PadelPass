@@ -11,6 +11,12 @@
   gap: var(--s-7);
 }
 
+.list {
+  display: grid;
+  gap: var(--s-5);
+  min-width: 0;
+}
+
 .side {
   padding-left: var(--s-6);
   border-left: 1px solid var(--rule);

@@ -8,7 +8,7 @@ import s from './Page.module.css';
 // single form, "medium" for a form with a side part, "full" for tables.
 export default function Page({ title, width = 'full', className, children }) {
   return (
-    <main>
+    <main id="main" tabIndex={-1}>
       <PageHeader title={title} />
       <div className={clsx(s.body, s[width], className)}>{children}</div>
     </main>
