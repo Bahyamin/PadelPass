@@ -32,6 +32,15 @@ const headlineDay = (day) =>
     month: 'long',
   });
 
+// What is left to pay: nothing for a cancelled booking.
+const paymentLabel = (b) =>
+  b.status === 'CANCELLED' && b.paymentStatus !== 'PAID'
+    ? 'Nothing to pay'
+    : (PAYMENT_LABELS[b.paymentStatus] ?? b.paymentStatus);
+
+// The past list shows the last ones until the player asks for all.
+const PAST_SHOWN = 10;
+
 const equipmentLabel = (equipment) =>
   equipment.length
     ? equipment.map((e) => `${e.quantity} × ${e.name}`).join(', ')
@@ -79,12 +88,14 @@ function BookingActions({ booking, rules, onChangeSlot, onCancel }) {
 // One list of bookings (upcoming or past), as a table. With actions, each
 // confirmed booking gets its action buttons.
 function BookingTable({ title, bookings, empty, actions, past = false }) {
+  const [all, setAll] = useState(false);
+  const shown = past && !all ? bookings.slice(0, PAST_SHOWN) : bookings;
   return (
     <Section title={title}>
       {bookings.length === 0 ? (
         <p className={s.empty}>{empty}</p>
       ) : (
-        <Table className={clsx(past && s.past)}>
+        <Table stacked className={clsx(past && s.past)}>
           <thead>
             <tr>
               <th scope="col">Date</th>
@@ -103,31 +114,54 @@ function BookingTable({ title, bookings, empty, actions, past = false }) {
             </tr>
           </thead>
           <tbody>
-            {bookings.map((b) => (
+            {shown.map((b) => (
               <tr key={b.id}>
                 <td className={s.date}>{dayLabel(b.date)}</td>
-                <td className={s.nowrap}>
+                <td data-label="Time" className={s.nowrap}>
                   {b.start} - {b.end}
                 </td>
-                <td className={s.nowrap}>{b.courtName}</td>
-                <td data-align="end" className={s.nowrap}>
+                <td data-label="Court" className={s.court}>
+                  {b.courtName}
+                </td>
+                <td data-label="Duration" data-align="end" className={s.nowrap}>
                   {b.duration} min
                 </td>
-                <td className={s.equipment}>{equipmentLabel(b.equipment)}</td>
-                <td data-align="end" className={s.price}>
+                <td data-label="Equipment" className={s.equipment}>
+                  {equipmentLabel(b.equipment)}
+                </td>
+                <td
+                  data-label="Total price"
+                  data-align="end"
+                  className={s.price}
+                >
                   {b.totalPrice} EUR
                 </td>
-                <td className={clsx(s.status, s[b.status])}>
+                <td data-label="Status" className={clsx(s.status, s[b.status])}>
                   {STATUS_LABELS[b.status] ?? b.status}
                 </td>
-                <td className={clsx(s.payment, s[b.paymentStatus])}>
-                  {PAYMENT_LABELS[b.paymentStatus] ?? b.paymentStatus}
+                <td
+                  data-label="Payment"
+                  className={clsx(
+                    s.payment,
+                    b.status !== 'CANCELLED' && s[b.paymentStatus],
+                  )}
+                >
+                  {paymentLabel(b)}
                 </td>
                 {actions && <td>{actions(b)}</td>}
               </tr>
             ))}
           </tbody>
         </Table>
+      )}
+      {shown.length < bookings.length && (
+        <Button
+          variant="secondary"
+          className={s.more}
+          onClick={() => setAll(true)}
+        >
+          {`Show all past bookings (${bookings.length})`}
+        </Button>
       )}
     </Section>
   );

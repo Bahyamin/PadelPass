@@ -89,6 +89,7 @@
 /* In a table row: lower, smaller text. After the variants to win. */
 .small:is(.primary, .secondary) {
   min-height: 32px;
+  white-space: nowrap;
   padding: 0 var(--s-3);
   font-size: var(--fs-sm);
 }

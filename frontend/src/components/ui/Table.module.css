@@ -53,3 +53,65 @@
 .table [data-align='end'] {
   text-align: right;
 }
+
+/* Stacked: on a narrow screen, one block per row instead of a wide table. */
+@media (max-width: 700px) {
+  .stacked thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .stacked,
+  .stacked tbody,
+  .stacked tr {
+    display: block;
+  }
+
+  .stacked tbody tr {
+    padding: var(--s-4) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stacked tbody tr:first-child {
+    border-top: 2px solid var(--ink);
+  }
+
+  .stacked tbody :is(td, th) {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: var(--s-3);
+    padding: 3px 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .stacked tbody :is(td, th):first-child {
+    display: block;
+    padding-bottom: var(--s-2);
+    font-size: var(--fs-md);
+  }
+
+  .stacked tbody [data-label]::before {
+    content: attr(data-label);
+    color: var(--ink-3);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--track-caps);
+    line-height: 1.9;
+    text-transform: uppercase;
+  }
+
+  .stacked tbody :is(td, th):not([data-label]):not(:first-child) {
+    display: block;
+    padding-top: var(--s-3);
+  }
+
+  .stacked [data-align='end'] {
+    text-align: left;
+  }
+}
