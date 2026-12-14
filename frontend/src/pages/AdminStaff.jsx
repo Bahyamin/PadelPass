@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext.jsx';
 import StaffRow, {
   STAFF_ROLES,
   fullName,
   roleLabel,
 } from '../components/StaffRow.jsx';
+import { Alert, Button, Field, Page, Section, Table } from '../components/ui';
+import s from './AdminStaff.module.css';
 
 const FIELDS = [
   { name: 'firstName', label: 'First name' },
@@ -102,79 +103,71 @@ export default function AdminStaff() {
   }
 
   return (
-    <main>
-      <h1>Staff accounts</h1>
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+    <Page title="Staff accounts" className={s.page}>
+      {error && <Alert>{error}</Alert>}
+      {message && <Alert tone="success">{message}</Alert>}
 
-      {accounts === null ? (
-        <p>Loading…</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Email</th>
-              <th scope="col">Role</th>
-              <th scope="col">Status</th>
-              <th scope="col">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {accounts.map((account) => (
-              <StaffRow
-                key={account.id}
-                account={account}
-                isOwn={account.id === user.id}
-                onChangeRole={changeRole}
-                onToggleActive={toggleActive}
+      <div className={s.layout}>
+        {accounts === null ? (
+          <p className={s.note}>Loading…</p>
+        ) : (
+          <Table stacked>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {accounts.map((account) => (
+                <StaffRow
+                  key={account.id}
+                  account={account}
+                  isOwn={account.id === user.id}
+                  onChangeRole={changeRole}
+                  onToggleActive={toggleActive}
+                />
+              ))}
+            </tbody>
+          </Table>
+        )}
+
+        <Section title="New staff account" className={s.side}>
+          <form onSubmit={handleCreate} noValidate className={s.form}>
+            {FIELDS.map((field) => (
+              <Field
+                key={field.name}
+                label={field.label}
+                type={field.type ?? 'text'}
+                value={form[field.name]}
+                onChange={(e) =>
+                  setForm({ ...form, [field.name]: e.target.value })
+                }
+                autoComplete="off"
+                required
               />
             ))}
-          </tbody>
-        </table>
-      )}
-
-      <section aria-label="New staff account">
-        <h2>New staff account</h2>
-        <form onSubmit={handleCreate} noValidate>
-          {FIELDS.map((field) => (
-            <p key={field.name}>
-              <label>
-                {field.label}{' '}
-                <input
-                  type={field.type ?? 'text'}
-                  value={form[field.name]}
-                  onChange={(e) =>
-                    setForm({ ...form, [field.name]: e.target.value })
-                  }
-                  autoComplete="off"
-                  required
-                />
-              </label>
-            </p>
-          ))}
-          <p>
-            <label>
-              Role{' '}
-              <select
-                value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}
-              >
-                {STAFF_ROLES.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </p>
-          <button type="submit">Create the account</button>
-        </form>
-      </section>
-
-      <p>
-        <Link to="/">Back to the home page</Link>
-      </p>
-    </main>
+            <Field
+              as="select"
+              label="Role"
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value })}
+            >
+              {STAFF_ROLES.map((r) => (
+                <option key={r.value} value={r.value}>
+                  {r.label}
+                </option>
+              ))}
+            </Field>
+            <Button type="submit" className={s.submit}>
+              Create the account
+            </Button>
+          </form>
+        </Section>
+      </div>
+    </Page>
   );
 }

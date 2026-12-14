@@ -1,4 +1,7 @@
 import PropTypes from 'prop-types';
+import clsx from 'clsx';
+import { Button } from './ui';
+import s from './StaffRow.module.css';
 
 // The roles a staff account can have (FR-06), with their label.
 export const STAFF_ROLES = [
@@ -25,14 +28,17 @@ export default function StaffRow({
 }) {
   const name = fullName(account);
   return (
-    <tr>
-      <td>{name}</td>
-      <td>{account.email}</td>
-      <td>
+    <tr className={clsx(!account.isActive && s.off)}>
+      <td className={s.name}>{name}</td>
+      <td data-label="Email" className={s.email}>
+        {account.email}
+      </td>
+      <td data-label="Role">
         {isOwn ? (
           roleLabel(account.role)
         ) : (
           <select
+            className={s.select}
             aria-label={`Role of ${name}`}
             value={account.role}
             onChange={(e) => onChangeRole(account, e.target.value)}
@@ -45,14 +51,26 @@ export default function StaffRow({
           </select>
         )}
       </td>
-      <td>{account.isActive ? 'Active' : 'Deactivated'}</td>
-      <td>
+      <td
+        data-label="Status"
+        className={account.isActive ? s.active : s.inactive}
+      >
+        {account.isActive ? 'Active' : 'Deactivated'}
+      </td>
+      <td data-label="Action">
         {isOwn ? (
-          'Your account'
+          <span className={s.own}>Your account</span>
         ) : (
-          <button type="button" onClick={() => onToggleActive(account)}>
-            {account.isActive ? `Deactivate ${name}` : `Reactivate ${name}`}
-          </button>
+          <Button
+            variant={account.isActive ? 'quiet' : 'secondary'}
+            size="small"
+            aria-label={
+              account.isActive ? `Deactivate ${name}` : `Reactivate ${name}`
+            }
+            onClick={() => onToggleActive(account)}
+          >
+            {account.isActive ? 'Deactivate' : 'Reactivate'}
+          </Button>
         )}
       </td>
     </tr>

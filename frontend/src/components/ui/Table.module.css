@@ -96,6 +96,11 @@
     font-size: var(--fs-md);
   }
 
+  /* A lone button keeps its own width instead of filling the value column. */
+  .stacked tbody td > :is(button, a) {
+    justify-self: start;
+  }
+
   .stacked tbody [data-label]::before {
     content: attr(data-label);
     color: var(--ink-3);

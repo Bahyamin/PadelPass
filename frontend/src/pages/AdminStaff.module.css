@@ -1,0 +1,44 @@
+.page {
+  display: grid;
+  gap: var(--s-5);
+}
+
+/* The accounts on the left, a new account on the right. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  align-items: start;
+  gap: var(--s-7);
+}
+
+.side {
+  padding-left: var(--s-6);
+  border-left: 1px solid var(--rule);
+}
+
+.form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.submit {
+  justify-self: start;
+  margin-top: var(--s-2);
+}
+
+.note {
+  color: var(--ink-2);
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+
+  .side {
+    padding: var(--s-5) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+}

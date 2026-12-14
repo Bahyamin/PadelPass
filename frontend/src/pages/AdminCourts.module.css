@@ -1,0 +1,132 @@
+.page {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.link {
+  justify-self: start;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration-color: var(--ink-faint);
+}
+
+/* The courts on the left, closing one on the right. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  align-items: start;
+  gap: var(--s-7);
+}
+
+.side {
+  padding-left: var(--s-6);
+  border-left: 1px solid var(--rule);
+}
+
+.name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.active {
+  color: var(--ok);
+  font-weight: 650;
+}
+
+.inactive {
+  color: var(--ink-3);
+  font-weight: 650;
+}
+
+.off .name {
+  color: var(--ink-3);
+}
+
+.closures {
+  min-width: 14ch;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+}
+
+.courtForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  border-top: 2px solid var(--ink);
+  background: var(--sheet);
+}
+
+.formTitle {
+  grid-column: 1 / -1;
+  font-stretch: var(--condensed);
+  font-size: var(--fs-md);
+  font-weight: 750;
+}
+
+.formActions {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--s-4);
+}
+
+.text {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.start {
+  justify-self: start;
+}
+
+.result {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.cancelled {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.cancelled li {
+  padding: var(--s-1) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+
+  .side {
+    padding: var(--s-5) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+@media (max-width: 520px) {
+  .courtForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

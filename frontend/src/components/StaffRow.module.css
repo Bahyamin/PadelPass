@@ -1,0 +1,45 @@
+.name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.email {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.select {
+  min-height: 32px;
+  padding: 0 var(--s-6) 0 var(--s-2);
+  border: 1px solid var(--ink-faint);
+  border-radius: var(--radius);
+  background: var(--sheet)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%232b2426' stroke-width='1.75'/%3E%3C/svg%3E")
+    no-repeat right var(--s-2) center / 12px;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  appearance: none;
+  cursor: pointer;
+}
+
+.active {
+  color: var(--ok);
+  font-weight: 650;
+}
+
+.inactive {
+  color: var(--ink-3);
+  font-weight: 650;
+}
+
+/* A deactivated account steps back. */
+.off .name,
+.off .email {
+  color: var(--ink-3);
+}
+
+.own {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}

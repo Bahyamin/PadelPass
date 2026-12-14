@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Feedback from '../components/Feedback.jsx';
+import { Alert, Button, Field, Page, Section, Table } from '../components/ui';
+import s from './AdminCourts.module.css';
 
 const TYPE_LABELS = { INDOOR: 'Indoor', OUTDOOR: 'Outdoor' };
 
@@ -29,16 +31,16 @@ async function callApi(url, method = 'GET', body) {
 function ClosureResult({ closure, courtName }) {
   const cancelled = closure.cancelledBookings;
   return (
-    <section aria-label="Closure saved">
-      <p role="status">
+    <section aria-label="Closure saved" className={s.result}>
+      <Alert tone="success">
         {courtName} closed from {showTime(closure.start)} to{' '}
         {showTime(closure.end)}.{' '}
         {cancelled.length === 0
           ? 'No booking was affected.'
           : `${cancelled.length} booking(s) cancelled, the players were notified by email.`}
-      </p>
+      </Alert>
       {cancelled.length > 0 && (
-        <ul>
+        <ul className={s.cancelled}>
           {cancelled.map((b) => (
             <li key={b.id}>
               {b.date} {b.start}-{b.end}: {b.player}
@@ -128,139 +130,161 @@ export default function AdminCourts() {
   });
 
   return (
-    <main>
-      <h1>Courts and closures</h1>
-      <p>
-        <Link to="/book">See the availability grid</Link>
-      </p>
+    <Page title="Courts and closures" className={s.page}>
+      <Link to="/book" className={s.link}>
+        See the availability grid
+      </Link>
 
-      <section aria-labelledby="courts-title">
-        <h2 id="courts-title">Courts</h2>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Type</th>
-              <th scope="col">Status</th>
-              <th scope="col">Closures to come</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {courts.map((court) => (
-              <tr key={court.id}>
-                <td>{court.name}</td>
-                <td>{TYPE_LABELS[court.type]}</td>
-                <td>{court.isActive ? 'Active' : 'Inactive'}</td>
-                <td>
-                  {court.closures.length === 0
-                    ? 'None'
-                    : court.closures.map((c) => (
-                        <div key={c.id}>
-                          {showTime(c.start)} to {showTime(c.end)}: {c.reason}
-                        </div>
-                      ))}
-                </td>
-                <td>
-                  <button type="button" onClick={() => startEditing(court)}>
-                    Edit {court.name}
-                  </button>{' '}
-                  <button
-                    type="button"
-                    onClick={() => setActive(court, !court.isActive)}
-                  >
-                    {court.isActive ? 'Deactivate' : 'Reactivate'} {court.name}
-                  </button>
-                </td>
+      <div className={s.layout}>
+        <Section title="Courts">
+          <Table stacked>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Type</th>
+                <th scope="col">Status</th>
+                <th scope="col">Closures to come</th>
+                <th scope="col">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {courts.map((court) => (
+                <tr
+                  key={court.id}
+                  className={court.isActive ? undefined : s.off}
+                >
+                  <td className={s.name}>{court.name}</td>
+                  <td data-label="Type">{TYPE_LABELS[court.type]}</td>
+                  <td
+                    data-label="Status"
+                    className={court.isActive ? s.active : s.inactive}
+                  >
+                    {court.isActive ? 'Active' : 'Inactive'}
+                  </td>
+                  <td data-label="Closures to come" className={s.closures}>
+                    {court.closures.length === 0
+                      ? 'None'
+                      : court.closures.map((c) => (
+                          <div key={c.id}>
+                            {showTime(c.start)} to {showTime(c.end)}: {c.reason}
+                          </div>
+                        ))}
+                  </td>
+                  <td data-label="Actions">
+                    <div className={s.actions}>
+                      <Button
+                        variant="secondary"
+                        size="small"
+                        aria-label={`Edit ${court.name}`}
+                        onClick={() => startEditing(court)}
+                      >
+                        Edit
+                      </Button>{' '}
+                      <Button
+                        variant={court.isActive ? 'quiet' : 'secondary'}
+                        size="small"
+                        aria-label={`${court.isActive ? 'Deactivate' : 'Reactivate'} ${court.name}`}
+                        onClick={() => setActive(court, !court.isActive)}
+                      >
+                        {court.isActive ? 'Deactivate' : 'Reactivate'}
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
 
-        <form onSubmit={handleSubmit} aria-label="Court">
-          <h3>{editingId ? 'Edit the court' : 'Add a court'}</h3>
-          <label>
-            Name{' '}
-            <input
+          <form
+            onSubmit={handleSubmit}
+            aria-label="Court"
+            className={s.courtForm}
+          >
+            <h3 className={s.formTitle}>
+              {editingId ? 'Edit the court' : 'Add a court'}
+            </h3>
+            <Field
+              label="Name"
               type="text"
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
-          </label>{' '}
-          <label>
-            Type{' '}
-            <select
+            <Field
+              as="select"
+              label="Type"
               value={form.type}
               onChange={(e) => setForm({ ...form, type: e.target.value })}
             >
               <option value="INDOOR">Indoor</option>
               <option value="OUTDOOR">Outdoor</option>
-            </select>
-          </label>{' '}
-          <button type="submit">
-            {editingId ? 'Save the court' : 'Add the court'}
-          </button>
-          {editingId && (
-            <button type="button" onClick={cancelEditing}>
-              Cancel
-            </button>
-          )}
-        </form>
-        <Feedback {...feedback} />
-      </section>
+            </Field>
+            <div className={s.formActions}>
+              <Button type="submit" variant="secondary">
+                {editingId ? 'Save the court' : 'Add the court'}
+              </Button>
+              {editingId && (
+                <Button variant="quiet" onClick={cancelEditing}>
+                  Cancel
+                </Button>
+              )}
+            </div>
+          </form>
+          <Feedback {...feedback} />
+        </Section>
 
-      <section aria-labelledby="closure-title">
-        <h2 id="closure-title">Close a court</h2>
-        <p>
-          The confirmed bookings during the closure are cancelled and their
-          players are notified by email.
-        </p>
-        <form onSubmit={handleClose} aria-label="Closure">
-          <p>
-            <label>
-              Court{' '}
-              <select required {...closureField('courtId')}>
-                <option value="">Choose a court</option>
-                {courts.map((court) => (
-                  <option key={court.id} value={court.id}>
-                    {court.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+        <Section title="Close a court" className={s.side}>
+          <p className={s.text}>
+            The confirmed bookings during the closure are cancelled and their
+            players are notified by email.
           </p>
-          <p>
-            <label>
-              From{' '}
-              <input
-                type="datetime-local"
-                required
-                {...closureField('start')}
-              />
-            </label>{' '}
-            <label>
-              To{' '}
-              <input type="datetime-local" required {...closureField('end')} />
-            </label>
-          </p>
-          <p>
-            <label>
-              Reason <input type="text" required {...closureField('reason')} />
-            </label>
-          </p>
-          <button type="submit">Close the court</button>
-        </form>
-        {closureError && <p role="alert">{closureError}</p>}
-        {closed && (
-          <ClosureResult
-            closure={closed}
-            courtName={
-              courts.find((c) => c.id === closed.courtId)?.name ?? 'The court'
-            }
-          />
-        )}
-      </section>
-    </main>
+          <form onSubmit={handleClose} aria-label="Closure" className={s.form}>
+            <Field
+              as="select"
+              label="Court"
+              required
+              {...closureField('courtId')}
+            >
+              <option value="">Choose a court</option>
+              {courts.map((court) => (
+                <option key={court.id} value={court.id}>
+                  {court.name}
+                </option>
+              ))}
+            </Field>
+            <Field
+              label="From"
+              type="datetime-local"
+              required
+              {...closureField('start')}
+            />
+            <Field
+              label="To"
+              type="datetime-local"
+              required
+              {...closureField('end')}
+            />
+            <Field
+              label="Reason"
+              type="text"
+              required
+              {...closureField('reason')}
+            />
+            {closureError && <Alert>{closureError}</Alert>}
+            <Button type="submit" className={s.start}>
+              Close the court
+            </Button>
+          </form>
+          {closed && (
+            <ClosureResult
+              closure={closed}
+              courtName={
+                courts.find((c) => c.id === closed.courtId)?.name ?? 'The court'
+              }
+            />
+          )}
+        </Section>
+      </div>
+    </Page>
   );
 }

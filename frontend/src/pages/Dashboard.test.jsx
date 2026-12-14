@@ -59,15 +59,20 @@ describe('Dashboard page', () => {
     expect(
       within(row).getByRole('meter', { name: 'Court 1, peak' }).value,
     ).toBe(30);
-    expect(screen.getByText('Bookings: 12')).toBeTruthy();
-    expect(screen.getByText('Cancellations: 3')).toBeTruthy();
-    expect(screen.getByText('Items rented: 5')).toBeTruthy();
-    expect(
-      screen.getByText('Incidents (damaged or missing items): 2'),
-    ).toBeTruthy();
-    expect(
-      screen.getByText('Revenue: 208.00 EUR (128.00 EUR already paid)'),
-    ).toBeTruthy();
+    // Each figure of the activity: its term, then its value(s).
+    const activity = within(screen.getByRole('region', { name: 'Activity' }));
+    const figure = (term) =>
+      [...activity.getByText(term, { selector: 'dt' }).parentElement.children]
+        .filter((el) => el.tagName === 'DD')
+        .map((dd) => dd.textContent);
+    expect(figure('Bookings')).toEqual(['12']);
+    expect(figure('Cancellations')).toEqual(['3']);
+    expect(figure('Items rented')).toEqual(['5']);
+    expect(figure('Incidents')).toEqual(['2', 'damaged or missing items']);
+    expect(figure('Revenue')).toEqual([
+      '208.00 EUR',
+      '128.00 EUR already paid',
+    ]);
   });
 
   it('loads the chosen period', async () => {
