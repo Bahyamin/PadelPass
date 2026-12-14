@@ -1,0 +1,93 @@
+.column {
+  display: grid;
+  gap: var(--s-5);
+  width: 100%;
+  max-width: calc(26rem + 2 * var(--s-6));
+  padding: var(--s-7) var(--s-6);
+}
+
+.wide {
+  max-width: calc(34rem + 2 * var(--s-6));
+}
+
+.intro {
+  max-width: 44ch;
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.form > button[type='submit'] {
+  justify-self: start;
+  margin-top: var(--s-2);
+}
+
+/* The other ways out: one per line, under a rule. */
+.links {
+  display: grid;
+  gap: var(--s-2);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--rule);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.links a {
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--ink-faint);
+}
+
+.links a:hover {
+  color: var(--brick-ink);
+  text-decoration-color: currentColor;
+}
+
+/* Two fields side by side (first and last name). */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.section {
+  display: grid;
+  gap: var(--s-4);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--rule);
+}
+
+.sectionTitle {
+  font-stretch: var(--condensed);
+  font-size: var(--fs-lg);
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.waiting {
+  font-size: var(--fs-md);
+  color: var(--ink-2);
+}
+
+@media (max-width: 900px) {
+  .column {
+    max-width: none;
+    padding: var(--s-6) var(--s-4);
+  }
+}
+
+@media (max-width: 520px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.start {
+  justify-self: start;
+}

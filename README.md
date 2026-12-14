@@ -40,7 +40,7 @@ frontend/src/
   App.jsx           the shared Header, then one route per page (SDD 5.2)
   auth/             session (AuthContext), route guard (RequireAuth), roles
   components/       components shared by several pages
-  components/ui/    building blocks of the interface: Button, Alert, PageHeader
+  components/ui/    building blocks of the interface: Button, Alert, PageHeader, Field, Checkbox
   pages/            one component per page, with its test next to it
   styles/           tokens.css (colours, type, spacing) and base.css
   assets/fonts/     Archivo, self-hosted (variable weight and width)
@@ -55,8 +55,12 @@ The building blocks of `src/components/ui/` (import them from `components/ui/ind
 | `<Button>` | `variant="primary"` (default: the one main action of a screen), `"secondary"` (a second choice beside it) or `"quiet"` (leaving or undoing, kept apart). With `to` (and `state`) it is a link; otherwise a `<button type="button">` unless `type="submit"`. |
 | `<Alert>` | `tone="error"` (default, `role="alert"`) or `"success"` (`role="status"`). `Feedback` uses it. |
 | `<PageHeader title>` | The brick band under the header, holding the page's `<h1>`. One per page. |
+| `<Field label>` | A labelled input; `hint` and `error` are shown under it and tied to it with `aria-describedby` (`error` also sets `aria-invalid` and is read at once). Other props go to the `<input>`. |
+| `<Checkbox label>` | A checkbox with its sentence beside it. Other props go to the `<input>`. |
 
 - **`/book`** is the court availability board and the booking form in one page: the 15 days, the courts of the chosen day by 30-minute slots (times down, courts across), and a panel where a logged-in player sets the duration and the equipment, sees the price and confirms. The chosen day and slot live in the URL (`/book?date=&courtId=&start=`), so a visitor sent to the login page comes back to the same slot. The old address `/book/new?…` opens `/book` with the same slot.
+
+- **The account pages** (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`) share one frame, `pages/auth/AuthPage.jsx`: the brick band with the title, the form in one column, and the other links under it.
 
 - **`components/Header.jsx`** is shown above every page. Its navigation only lists the pages of the role of the logged-in user (`NAV_LINKS`: everybody, any logged-in user, staff, equipment manager or administrator), then **Log out**; a visitor gets **Log in** and **Create an account**. It only hides links: `RequireAuth` and the API still refuse a page or a request to a role that is not allowed.
 - **`components/Feedback.jsx`** shows the answer of the API after an action: the error (`role="alert"`) or the success message (`role="status"`).

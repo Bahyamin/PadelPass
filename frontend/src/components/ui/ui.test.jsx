@@ -2,7 +2,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import PropTypes from 'prop-types';
-import { Alert, Button, PageHeader } from './index.js';
+import { Alert, Button, Checkbox, Field, PageHeader } from './index.js';
 
 afterEach(cleanup);
 
@@ -93,5 +93,57 @@ describe('PageHeader', () => {
       screen.getByRole('heading', { level: 1, name: 'Court availability' }),
     ).toBeTruthy();
     expect(propErrors(PageHeader, {}).join()).toMatch(/title/);
+  });
+});
+
+describe('Field', () => {
+  it('ties the label, the hint and the input together', () => {
+    const onChange = vi.fn();
+    render(
+      <Field
+        label="Password"
+        name="password"
+        type="password"
+        value=""
+        onChange={onChange}
+        hint="At least 8 characters"
+      />,
+    );
+
+    const input = screen.getByLabelText('Password');
+    expect(input.getAttribute('type')).toBe('password');
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+    const hint = screen.getByText('At least 8 characters');
+    expect(input.getAttribute('aria-describedby')).toBe(hint.id);
+    fireEvent.change(input, { target: { value: 'padel' } });
+    expect(onChange).toHaveBeenCalledOnce();
+  });
+
+  it('marks the input invalid and reads the error at once', () => {
+    render(
+      <Field label="Email" value="" onChange={() => {}} error="Not valid" />,
+    );
+
+    const input = screen.getByLabelText('Email');
+    const error = screen.getByRole('alert');
+    expect(error.textContent).toBe('Not valid');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe(error.id);
+  });
+
+  it('needs a label', () => {
+    expect(propErrors(Field, {})).toHaveLength(1);
+    expect(propErrors(Field, { label: 'Email' })).toEqual([]);
+  });
+});
+
+describe('Checkbox', () => {
+  it('is a checkbox named by its sentence', () => {
+    const onChange = vi.fn();
+    render(<Checkbox label="I accept" checked={false} onChange={onChange} />);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I accept' }));
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(propErrors(Checkbox, {})).toHaveLength(1);
   });
 });

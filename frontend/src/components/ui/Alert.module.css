@@ -17,3 +17,8 @@
   background: var(--ok-tint);
   color: var(--ok);
 }
+
+.alert a {
+  color: inherit;
+  font-weight: 650;
+}
