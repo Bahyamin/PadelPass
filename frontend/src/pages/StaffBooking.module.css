@@ -1,0 +1,108 @@
+.page {
+  display: grid;
+  gap: var(--s-6);
+}
+
+/* Who plays on the left, the slot on the right. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-7);
+  max-width: 64rem;
+}
+
+.slot {
+  padding-left: var(--s-7);
+  border-left: 1px solid var(--rule);
+}
+
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--s-3);
+}
+
+.results {
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+  list-style: none;
+}
+
+.results li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.person {
+  min-width: 0;
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.chosen .person {
+  font-weight: 700;
+}
+
+.note {
+  color: var(--ink-3);
+}
+
+/* The chosen player, set apart like a ticket stub. */
+.for {
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.submit {
+  justify-self: start;
+  margin-top: var(--s-2);
+}
+
+.back {
+  justify-self: start;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration-color: var(--ink-faint);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+
+  .slot {
+    padding: var(--s-5) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+@media (max-width: 520px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -409,14 +409,19 @@ describe('Availability page: booking from the panel', () => {
       within(panel()).getByRole('button', { name: 'Confirm the booking' }),
     );
 
-    expect((await screen.findByRole('alert')).textContent).toBe(
+    // Refused booking, then the grid asked again: two round trips, which
+    // can pass the default 1 s wait on a busy machine (coverage run).
+    const slow = { timeout: 3000 };
+    expect((await screen.findByRole('alert', {}, slow)).textContent).toBe(
       'This court is already booked',
     );
     expect(seen.location.search).toBe(`?date=${TODAY}`);
-    await vi.waitFor(() =>
-      expect(
-        screen.queryByRole('button', { name: 'Court 1 at 18:00, free' }),
-      ).toBe(null),
+    await vi.waitFor(
+      () =>
+        expect(
+          screen.queryByRole('button', { name: 'Court 1 at 18:00, free' }),
+        ).toBe(null),
+      slow,
     );
     const gridCalls = fetchMock.mock.calls.filter(
       ([url]) => url === `/api/availability?date=${TODAY}`,

@@ -60,12 +60,14 @@ The building blocks of `src/components/ui/` (import them from `components/ui/ind
 | `<Page title width>` | A page: the `PageHeader` band, then the content with the page padding; `width` is `narrow`, `medium` or `full` (default). |
 | `<Section title>` | A part of a page under its `<h2>`; the `<section>` is a region named by the title. |
 | `<Table caption>` | A table in the results style, scrolling sideways on a narrow screen. A cell with `data-align="end"` is right-aligned. With `stacked`, each row becomes a block under 700px wide, each cell with its `data-label` in front. |
-| `<Segmented legend name options value onChange>` | A choice between a few options side by side (radios underneath); an option can be `disabled`, `hint` says why, `plain` gives the legend the look of a field label. |
+| `<Segmented legend name options value onChange>` | A choice between a few options side by side (radios underneath); an option can be `disabled`, `hint` says why, `plain` gives the legend the look of a field label, `hideLegend` keeps it for screen readers only. |
 | `<Stepper name value max onChange>` | A quantity from 0 to `max`, with minus and plus buttons; a typed number is kept within the bounds. |
 
 - **`/book`** is the court availability board and the booking form in one page: the 15 days, the courts of the chosen day by 30-minute slots (times down, courts across), and a panel where a logged-in player sets the duration and the equipment, sees the price and confirms. The chosen day and slot live in the URL (`/book?date=&courtId=&start=`), so a visitor sent to the login page comes back to the same slot. The old address `/book/new?…` opens `/book` with the same slot.
 
 - **The player pages** use the same pieces: `/my-bookings` opens on the next game, then the upcoming and past bookings as tables (the last 10 past ones, then **Show all past bookings**; a cancelled booking shows *Nothing to pay*); `/my-bookings/:id/equipment` lists the equipment with a stepper each and the price beside it; `/bookings/:id/change` asks for the new slot, with the cancellation apart; `/profile` has the profile form and, beside it, the export and the deletion of the account; `/equipment` shows the prices and stock of one slot.
+
+- **The front desk pages** use them too: `/staff/planning` is a timeline (courts down, 30-minute columns across, the court names fixed while it scrolls), each booking a block linking to its details; `/staff/book` has the player or guest on one side and the slot on the other; `/staff/bookings/:id` shows the booking and its payment beside the equipment; the pick-up ticks items as tiles, the return asks OK, damaged or missing for each item. Every button that records something (book, mark as paid, pick-up, return) waits while its request is sent, so the desk cannot record it twice.
 
 - **The account pages** (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`) share one frame, `pages/auth/AuthPage.jsx`: the brick band with the title, the form in one column, and the other links under it.
 

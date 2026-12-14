@@ -1,0 +1,129 @@
+/* Shared by the pick-up and the return of the equipment. */
+.page {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.slot {
+  padding-bottom: var(--s-5);
+  border-bottom: 2px solid var(--ink);
+  font-stretch: var(--condensed);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.1;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.type {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--s-3);
+  padding: 0;
+  font-weight: 700;
+}
+
+/* The items of a type: one tile per code, ticked by a click. */
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease-out);
+}
+
+.item:hover {
+  background: var(--paper-deep);
+}
+
+.item:has(input:focus-visible) {
+  outline: 2px solid var(--brick);
+  outline-offset: 2px;
+}
+
+.on,
+.on:hover {
+  background: var(--ink);
+  color: var(--bar-ink);
+}
+
+/* Full: the other items of the type wait. */
+.item:has(input:disabled):not(.away) {
+  border-color: var(--rule);
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+/* Not in the shelf (rented, damaged...): hatched. */
+.away,
+.away:hover {
+  border-color: var(--rule);
+  background: var(--hatch);
+  color: var(--ink-3);
+  font-weight: 500;
+  cursor: not-allowed;
+}
+
+/* The return: one row of choices per item. */
+.returns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--s-4) var(--s-5);
+}
+
+.submit {
+  justify-self: start;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.list li {
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.bad {
+  color: var(--brick-ink);
+  font-weight: 650;
+}
+
+.note {
+  color: var(--ink-3);
+}
+
+.back {
+  justify-self: start;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration-color: var(--ink-faint);
+}

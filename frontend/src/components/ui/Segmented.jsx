@@ -5,7 +5,8 @@ import s from './Segmented.module.css';
 // A choice between a few options, shown side by side in one bordered strip
 // (radio buttons underneath). The chosen one inverts to ink; an impossible
 // one is hatched and disabled, and `hint` says why under the strip.
-// In a form of fields, `plain` gives the legend the look of a field label.
+// In a form of fields, `plain` gives the legend the look of a field label;
+// `hideLegend` keeps it for screen readers only, when a heading says it.
 export default function Segmented({
   legend,
   name,
@@ -14,11 +15,20 @@ export default function Segmented({
   onChange,
   hint,
   plain = false,
+  hideLegend = false,
   className,
 }) {
   return (
     <fieldset className={clsx(s.group, className)}>
-      <legend className={clsx(s.legend, plain && s.plain)}>{legend}</legend>
+      <legend
+        className={clsx(
+          s.legend,
+          plain && s.plain,
+          hideLegend && 'visually-hidden',
+        )}
+      >
+        {legend}
+      </legend>
       <div className={s.segmented}>
         {options.map((option) => (
           <label
@@ -62,5 +72,6 @@ Segmented.propTypes = {
   onChange: PropTypes.func.isRequired,
   hint: PropTypes.node,
   plain: PropTypes.bool,
+  hideLegend: PropTypes.bool,
   className: PropTypes.string,
 };
