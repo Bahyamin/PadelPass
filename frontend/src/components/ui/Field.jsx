@@ -7,8 +7,17 @@ import s from './Field.module.css';
 // under the input and are tied to it with aria-describedby; with an error the
 // input is marked aria-invalid and the error is read at once (role="alert").
 // Every other prop (name, type, value, onChange, autoComplete...) goes to the
-// <input>.
-export default function Field({ label, hint, error, className, ...input }) {
+// <input>; with as="select", to a <select> whose <option>s are the children.
+export default function Field({
+  label,
+  hint,
+  error,
+  as = 'input',
+  className,
+  children,
+  ...input
+}) {
+  const Control = as;
   const id = useId();
   const hintId = hint ? `${id}-hint` : null;
   const errorId = error ? `${id}-error` : null;
@@ -18,13 +27,15 @@ export default function Field({ label, hint, error, className, ...input }) {
       <label htmlFor={id} className={s.label}>
         {label}
       </label>
-      <input
+      <Control
         id={id}
-        className={s.input}
+        className={clsx(s.input, as === 'select' && s.select)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
         {...input}
-      />
+      >
+        {children}
+      </Control>
       {hint && (
         <p id={hintId} className={s.hint}>
           {hint}
@@ -43,5 +54,7 @@ Field.propTypes = {
   label: PropTypes.string.isRequired,
   hint: PropTypes.node,
   error: PropTypes.node,
+  as: PropTypes.oneOf(['input', 'select']),
   className: PropTypes.string,
+  children: PropTypes.node,
 };

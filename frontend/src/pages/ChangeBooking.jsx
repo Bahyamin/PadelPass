@@ -2,6 +2,17 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { STAFF, hasRole } from '../auth/roles.js';
+import {
+  Alert,
+  Button,
+  Field,
+  Page,
+  Section,
+  Segmented,
+} from '../components/ui';
+import s from './ChangeBooking.module.css';
+
+const TITLE = 'Change or cancel a booking';
 
 const DURATIONS = [60, 90];
 
@@ -74,12 +85,13 @@ export default function ChangeBooking() {
     : [];
 
   // Any change of the new slot hides a pending confirmation.
-  const change = (setter) => (event) => {
-    setter(event.target.value);
+  const pick = (setter) => (value) => {
+    setter(value);
     setConfirm(null);
     setError('');
     setMessage('');
   };
+  const change = (setter) => (event) => pick(setter)(event.target.value);
 
   async function handleMove() {
     const [data, moveError] = await callApi(`/api/bookings/${id}`, {
@@ -114,136 +126,158 @@ export default function ChangeBooking() {
   }
 
   const back = hasRole(user, STAFF) ? (
-    <Link to={`/staff/bookings/${id}`}>Back to the booking</Link>
+    <Link to={`/staff/bookings/${id}`} className={s.back}>
+      Back to the booking
+    </Link>
   ) : (
-    <Link to="/my-bookings">Back to my bookings</Link>
+    <Link to="/my-bookings" className={s.back}>
+      Back to my bookings
+    </Link>
   );
 
   if (!booking) {
     return (
-      <main>
-        <h1>Change or cancel a booking</h1>
-        {error ? <p role="alert">{error}</p> : <p>Loading…</p>}
-        <p>{back}</p>
-      </main>
+      <Page title={TITLE} width="medium" className={s.page}>
+        {error ? <Alert>{error}</Alert> : <p className={s.text}>Loading…</p>}
+        {back}
+      </Page>
     );
   }
 
   const newCourt = grid?.courts.find((c) => String(c.id) === courtId);
 
   return (
-    <main>
-      <h1>Change or cancel a booking</h1>
-      <p>Current slot: {slotLabel(booking)}</p>
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+    <Page title={TITLE} width="medium" className={s.page}>
+      <p className={s.current}>
+        Current slot: <span className={s.slot}>{slotLabel(booking)}</span>
+      </p>
+      {error && <Alert>{error}</Alert>}
+      {message && <Alert tone="success">{message}</Alert>}
 
       {booking.status !== 'CONFIRMED' ? (
-        <p>This booking is cancelled or finished: it cannot be changed.</p>
+        <p className={s.text}>
+          This booking is cancelled or finished: it cannot be changed.
+        </p>
       ) : (
-        <>
-          <section aria-label="Change the slot">
-            <h2>Change the slot</h2>
+        <div className={s.layout}>
+          <Section title="Change the slot">
             <form
+              className={s.form}
               onSubmit={(event) => {
                 event.preventDefault();
                 setConfirm('move');
               }}
             >
-              <p>
-                <label>
-                  Day{' '}
-                  <input
-                    type="date"
-                    value={date}
-                    onChange={change(setDate)}
-                    required
-                  />
-                </label>
-              </p>
-              <p>
-                <label>
-                  Court{' '}
-                  <select
-                    value={courtId}
-                    onChange={change(setCourtId)}
-                    required
-                  >
-                    <option value="">Choose a court</option>
-                    {grid?.courts.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </p>
-              <p>
-                <label>
-                  New start time{' '}
-                  <select value={start} onChange={change(setStart)} required>
-                    <option value="">Choose a time</option>
-                    {freeTimes.map((time) => (
-                      <option key={time} value={time}>
-                        {time}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </p>
-              <fieldset>
-                <legend>Duration</legend>
-                {DURATIONS.map((minutes) => (
-                  <label key={minutes}>
-                    <input
-                      type="radio"
-                      name="duration"
-                      value={minutes}
-                      checked={Number(duration) === minutes}
-                      onChange={change(setDuration)}
-                    />{' '}
-                    {minutes} minutes{' '}
-                  </label>
-                ))}
-              </fieldset>
-              <button type="submit">Move the booking</button>
+              <Field
+                label="Day"
+                type="date"
+                value={date}
+                onChange={change(setDate)}
+                required
+              />
+              <div className={s.pair}>
+                <Field
+                  as="select"
+                  label="Court"
+                  value={courtId}
+                  onChange={change(setCourtId)}
+                  required
+                >
+                  <option value="">Choose a court</option>
+                  {grid?.courts.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </Field>
+                <Field
+                  as="select"
+                  label="New start time"
+                  value={start}
+                  onChange={change(setStart)}
+                  required
+                >
+                  <option value="">Choose a time</option>
+                  {freeTimes.map((time) => (
+                    <option key={time} value={time}>
+                      {time}
+                    </option>
+                  ))}
+                </Field>
+              </div>
+              <Segmented
+                legend="Duration"
+                name="duration"
+                plain
+                value={Number(duration)}
+                onChange={pick(setDuration)}
+                options={DURATIONS.map((minutes) => ({
+                  value: minutes,
+                  label: `${minutes} minutes`,
+                }))}
+              />
+              {confirm === 'move' ? (
+                <div className={s.question}>
+                  <p>
+                    {`Move the booking to ${newCourt?.name}, ${dayLabel(date)}, ` +
+                      `${start} (${duration} minutes)? The new price is computed ` +
+                      'with the prices of the new slot.'}
+                  </p>
+                  <div className={s.answers}>
+                    <Button onClick={handleMove}>Confirm the change</Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setConfirm(null)}
+                    >
+                      Back
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button
+                  type="submit"
+                  variant={confirm === 'cancel' ? 'secondary' : 'primary'}
+                  className={s.submit}
+                >
+                  Move the booking
+                </Button>
+              )}
             </form>
-            {confirm === 'move' && (
-              <p>
-                {`Move the booking to ${newCourt?.name}, ${dayLabel(date)}, ` +
-                  `${start} (${duration} minutes)? The new price is computed ` +
-                  'with the prices of the new slot.'}{' '}
-                <button type="button" onClick={handleMove}>
-                  Confirm the change
-                </button>{' '}
-                <button type="button" onClick={() => setConfirm(null)}>
-                  Back
-                </button>
-              </p>
-            )}
-          </section>
+          </Section>
 
-          <section aria-label="Cancel the booking">
-            <h2>Cancel the booking</h2>
+          <Section title="Cancel the booking" className={s.cancel}>
             {confirm === 'cancel' ? (
-              <p>
-                Cancel this booking? The slot will be free for other players.{' '}
-                <button type="button" onClick={handleCancel}>
-                  Yes, cancel the booking
-                </button>{' '}
-                <button type="button" onClick={() => setConfirm(null)}>
-                  Keep the booking
-                </button>
-              </p>
+              <div className={s.question}>
+                <p>
+                  Cancel this booking? The slot will be free for other players.
+                </p>
+                <div className={s.answers}>
+                  <Button onClick={handleCancel}>
+                    Yes, cancel the booking
+                  </Button>
+                  <Button variant="secondary" onClick={() => setConfirm(null)}>
+                    Keep the booking
+                  </Button>
+                </div>
+              </div>
             ) : (
-              <button type="button" onClick={() => setConfirm('cancel')}>
-                Cancel this booking
-              </button>
+              <>
+                <p className={s.text}>
+                  The slot is given back to the other players.
+                </p>
+                <Button
+                  variant="secondary"
+                  className={s.submit}
+                  onClick={() => setConfirm('cancel')}
+                >
+                  Cancel this booking
+                </Button>
+              </>
             )}
-          </section>
-        </>
+          </Section>
+        </div>
       )}
-      <p>{back}</p>
-    </main>
+      {back}
+    </Page>
   );
 }

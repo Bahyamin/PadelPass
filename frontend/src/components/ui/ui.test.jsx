@@ -2,7 +2,18 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import PropTypes from 'prop-types';
-import { Alert, Button, Checkbox, Field, PageHeader } from './index.js';
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Field,
+  Page,
+  PageHeader,
+  Section,
+  Segmented,
+  Stepper,
+  Table,
+} from './index.js';
 
 afterEach(cleanup);
 
@@ -145,5 +156,129 @@ describe('Checkbox', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'I accept' }));
     expect(onChange).toHaveBeenCalledOnce();
     expect(propErrors(Checkbox, {})).toHaveLength(1);
+  });
+});
+
+describe('Field as a select', () => {
+  it('renders a labelled select with its options', () => {
+    render(
+      <Field as="select" label="Court" value="2" onChange={() => {}}>
+        <option value="1">Court 1</option>
+        <option value="2">Court 2</option>
+      </Field>,
+    );
+
+    const select = screen.getByLabelText('Court');
+    expect(select.tagName).toBe('SELECT');
+    expect(select.value).toBe('2');
+  });
+});
+
+describe('Stepper', () => {
+  it('counts up and down within 0 and the stock', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <Stepper name="Racket" value={0} max={2} onChange={onChange} />,
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'One Racket less' }).disabled,
+    ).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'One more Racket' }));
+    expect(onChange).toHaveBeenLastCalledWith(1);
+
+    rerender(<Stepper name="Racket" value={2} max={2} onChange={onChange} />);
+    expect(
+      screen.getByRole('button', { name: 'One more Racket' }).disabled,
+    ).toBe(true);
+    // A typed number is kept within the bounds.
+    fireEvent.change(screen.getByLabelText('Racket quantity'), {
+      target: { value: '9' },
+    });
+    expect(onChange).toHaveBeenLastCalledWith(2);
+  });
+
+  it('can be disabled', () => {
+    render(
+      <Stepper name="Balls" value={1} max={3} onChange={() => {}} disabled />,
+    );
+
+    expect(screen.getByLabelText('Balls quantity').disabled).toBe(true);
+    expect(
+      screen.getByRole('button', { name: 'One more Balls' }).disabled,
+    ).toBe(true);
+  });
+});
+
+describe('Segmented', () => {
+  it('is a group of radios; a disabled option cannot be chosen', () => {
+    const onChange = vi.fn();
+    render(
+      <Segmented
+        legend="Duration"
+        name="duration"
+        value={60}
+        onChange={onChange}
+        hint="Not free for 90 minutes"
+        options={[
+          { value: 60, label: '60 minutes' },
+          { value: 90, label: '90 minutes', disabled: true },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole('group', { name: 'Duration' })).toBeTruthy();
+    expect(screen.getByLabelText('60 minutes').checked).toBe(true);
+    expect(screen.getByLabelText('90 minutes').disabled).toBe(true);
+    expect(screen.getByText('Not free for 90 minutes')).toBeTruthy();
+  });
+
+  it('gives the value of the chosen option', () => {
+    const onChange = vi.fn();
+    render(
+      <Segmented
+        legend="Duration"
+        name="duration"
+        value={60}
+        onChange={onChange}
+        plain
+        options={[
+          { value: 60, label: '60 minutes' },
+          { value: 90, label: '90 minutes' },
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByLabelText('90 minutes'));
+    expect(onChange).toHaveBeenCalledWith(90);
+  });
+});
+
+describe('Page, Section and Table', () => {
+  it('give the page its h1, the section its h2 and region, the table its caption', () => {
+    render(
+      <MemoryRouter>
+        <Page title="My bookings">
+          <Section title="Upcoming bookings">
+            <Table caption="Next games">
+              <tbody>
+                <tr>
+                  <td>Court 1</td>
+                </tr>
+              </tbody>
+            </Table>
+          </Section>
+        </Page>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'My bookings',
+    );
+    const region = screen.getByRole('region', { name: 'Upcoming bookings' });
+    expect(region.querySelector('h2').textContent).toBe('Upcoming bookings');
+    expect(screen.getByRole('table', { name: 'Next games' })).toBeTruthy();
+    expect(propErrors(Page, {})).toHaveLength(1);
+    expect(propErrors(Section, {})).toHaveLength(1);
   });
 });

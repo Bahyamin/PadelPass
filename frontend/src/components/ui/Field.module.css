@@ -32,6 +32,23 @@
   outline-offset: 1px;
 }
 
+/* A select keeps the input's look, with a drawn chevron at the right. */
+.select {
+  padding-right: var(--s-6);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%232b2426' stroke-width='1.75'/%3E%3C/svg%3E");
+  background-position: right var(--s-3) center;
+  background-repeat: no-repeat;
+  background-size: 14px;
+  cursor: pointer;
+}
+
+.input:disabled {
+  border-color: var(--rule);
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
 .input[aria-invalid='true'] {
   border-color: var(--brick);
 }

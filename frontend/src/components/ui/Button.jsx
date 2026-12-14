@@ -9,8 +9,10 @@ import s from './Button.module.css';
 // - quiet: leaving or undoing, kept apart from the main action (underlined)
 // With `to`, it is a link styled as a button (react-router Link, `state`
 // passed along); otherwise a <button>, type="button" unless told otherwise.
+// size="small" fits a button in a table row.
 export default function Button({
   variant = 'primary',
+  size = 'regular',
   to,
   state,
   type = 'button',
@@ -18,7 +20,7 @@ export default function Button({
   children,
   ...rest
 }) {
-  const classes = clsx(s.button, s[variant], className);
+  const classes = clsx(s.button, s[variant], s[size], className);
   if (to) {
     return (
       <Link to={to} state={state} className={classes} {...rest}>
@@ -35,6 +37,7 @@ export default function Button({
 
 Button.propTypes = {
   variant: PropTypes.oneOf(['primary', 'secondary', 'quiet']),
+  size: PropTypes.oneOf(['regular', 'small']),
   to: PropTypes.string,
   state: PropTypes.object,
   type: PropTypes.oneOf(['button', 'submit', 'reset']),

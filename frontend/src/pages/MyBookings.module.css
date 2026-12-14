@@ -1,0 +1,132 @@
+.page {
+  display: grid;
+  gap: var(--s-7);
+}
+
+/* The headline: the next game, like the fixture at the top of the page. */
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-6);
+  padding-bottom: var(--s-5);
+  border-bottom: 2px solid var(--ink);
+}
+
+.headline {
+  font-stretch: var(--condensed);
+  font-size: var(--fs-display);
+  font-weight: 800;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.when {
+  color: var(--brick-ink);
+}
+
+.dek {
+  margin-top: var(--s-2);
+  color: var(--ink-2);
+  font-size: var(--fs-md);
+}
+
+.confirm {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 60rem;
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.empty {
+  color: var(--ink-2);
+}
+
+.date {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.equipment {
+  min-width: 12ch;
+  color: var(--ink-2);
+}
+
+.price {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* The state in words: confirmed in ink, the others quieter. */
+.status {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.CANCELLED,
+.NO_SHOW {
+  color: var(--ink-3);
+}
+
+.COMPLETED {
+  color: var(--ink-2);
+}
+
+.payment {
+  white-space: nowrap;
+}
+
+.PAID {
+  color: var(--ok);
+  font-weight: 650;
+}
+
+.UNPAID {
+  color: var(--ink-2);
+}
+
+/* Past games read as an archive. */
+.past td {
+  color: var(--ink-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  min-width: 18rem;
+}
+
+.link {
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  text-decoration-color: var(--ink-faint);
+}
+
+.link:hover {
+  color: var(--brick-ink);
+  text-decoration-color: currentColor;
+}
+
+.deadline {
+  flex-basis: 100%;
+  max-width: 34ch;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}

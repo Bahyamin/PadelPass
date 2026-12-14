@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import { callApiWithCode } from '../../api/client.js';
-import { Alert, Button } from '../../components/ui/index.js';
+import {
+  Alert,
+  Button,
+  Segmented,
+  Stepper,
+} from '../../components/ui/index.js';
 import {
   COURT_TYPES,
   DURATIONS,
@@ -13,18 +18,6 @@ import {
   toCents,
 } from './grid.js';
 import s from './BookingPanel.module.css';
-
-const Minus = () => (
-  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-    <path d="M3 8h10" stroke="currentColor" strokeWidth="1.75" />
-  </svg>
-);
-
-const Plus = () => (
-  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-    <path d="M3 8h10M8 3v10" stroke="currentColor" strokeWidth="1.75" />
-  </svg>
-);
 
 // Price of the chosen equipment, in cents: quantity x rental price.
 const equipmentCents = (catalogue, quantities) =>
@@ -167,40 +160,21 @@ function BookingForm({
 
   return (
     <>
-      <fieldset className={s.group}>
-        <legend className={s.label}>Duration</legend>
-        <div className={s.segmented}>
-          {DURATIONS.map((minutes) => {
-            const possible = fits(court, start, minutes);
-            return (
-              <label
-                key={minutes}
-                className={clsx(
-                  s.segment,
-                  duration === minutes && s.segmentOn,
-                  !possible && s.segmentOff,
-                )}
-              >
-                <input
-                  type="radio"
-                  name="duration"
-                  className="visually-hidden"
-                  value={minutes}
-                  checked={duration === minutes}
-                  disabled={!possible}
-                  onChange={() => onDurationChange(minutes)}
-                />
-                {minutes} minutes
-              </label>
-            );
-          })}
-        </div>
-        {!fits(court, start, DURATIONS[1]) && (
-          <p className={s.hint}>
-            {court.name} is not free for {DURATIONS[1]} minutes from {start}.
-          </p>
-        )}
-      </fieldset>
+      <Segmented
+        legend="Duration"
+        name="duration"
+        value={duration}
+        onChange={onDurationChange}
+        options={DURATIONS.map((minutes) => ({
+          value: minutes,
+          label: `${minutes} minutes`,
+          disabled: !fits(court, start, minutes),
+        }))}
+        hint={
+          !fits(court, start, DURATIONS[1]) &&
+          `${court.name} is not free for ${DURATIONS[1]} minutes from ${start}.`
+        }
+      />
 
       {catalogue.length > 0 && (
         <fieldset className={s.group}>
@@ -219,34 +193,12 @@ function BookingForm({
                         : 'none left'}
                     </span>
                   </span>
-                  <span className={s.stepper}>
-                    <button
-                      type="button"
-                      aria-label={`One ${type.name} less`}
-                      disabled={quantity === 0}
-                      onClick={() => setQuantity(type, quantity - 1)}
-                    >
-                      <Minus />
-                    </button>
-                    <input
-                      type="number"
-                      min="0"
-                      max={type.available}
-                      aria-label={`${type.name} quantity`}
-                      value={quantity}
-                      onChange={(e) =>
-                        setQuantity(type, Number(e.target.value))
-                      }
-                    />
-                    <button
-                      type="button"
-                      aria-label={`One more ${type.name}`}
-                      disabled={quantity >= type.available}
-                      onClick={() => setQuantity(type, quantity + 1)}
-                    >
-                      <Plus />
-                    </button>
-                  </span>
+                  <Stepper
+                    name={type.name}
+                    value={quantity}
+                    max={type.available}
+                    onChange={(value) => setQuantity(type, value)}
+                  />
                 </li>
               );
             })}

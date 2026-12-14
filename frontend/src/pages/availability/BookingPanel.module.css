@@ -71,56 +71,6 @@
   text-transform: uppercase;
 }
 
-.segmented {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-.segment {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  padding: 9px var(--s-2);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color var(--fast) var(--ease-out);
-}
-
-.segment + .segment {
-  border-left: 1px solid var(--ink);
-}
-
-.segment:hover {
-  background: var(--paper-deep);
-}
-
-.segment:has(input:focus-visible) {
-  outline: 2px solid var(--brick);
-  outline-offset: -3px;
-}
-
-.segmentOn,
-.segmentOn:hover {
-  background: var(--ink);
-  color: var(--bar-ink);
-}
-
-.segmentOff,
-.segmentOff:hover {
-  background: var(--hatch);
-  color: var(--ink-3);
-  cursor: not-allowed;
-}
-
-.hint {
-  margin-top: var(--s-2);
-  color: var(--ink-3);
-  font-size: var(--fs-sm);
-}
-
 .equipment {
   margin: 0;
   padding: 0;
@@ -146,50 +96,6 @@
   color: var(--ink-3);
   font-size: var(--fs-sm);
   font-weight: 400;
-}
-
-.stepper {
-  display: inline-flex;
-  align-items: stretch;
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-.stepper button {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  transition: background-color var(--fast) var(--ease-out);
-}
-
-.stepper button:hover:not(:disabled) {
-  background: var(--paper-deep);
-}
-
-.stepper button:disabled {
-  color: var(--ink-faint);
-  cursor: not-allowed;
-}
-
-.stepper input {
-  width: 34px;
-  border: 0;
-  border-inline: 1px solid var(--rule);
-  background: none;
-  text-align: center;
-  font-weight: 650;
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-
-.stepper input::-webkit-inner-spin-button,
-.stepper input::-webkit-outer-spin-button {
-  margin: 0;
-  -webkit-appearance: none;
 }
 
 /* The bill: lines, then the total in the condensed headline voice. */
