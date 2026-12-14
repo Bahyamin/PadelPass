@@ -1,7 +1,9 @@
-import { Fragment } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useLayoutEffect, useRef } from 'react';
+import clsx from 'clsx';
+import { Link, NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { ADMIN, EQUIPMENT_MANAGER, STAFF, hasRole } from '../auth/roles.js';
+import s from './Header.module.css';
 
 // The links of the navigation, in this order. roles: who sees the link
 // ('all': everybody; 'user': any logged-in user; or a list of roles of
@@ -32,12 +34,30 @@ export function linksFor(user) {
   );
 }
 
+const linkClass = ({ isActive }) => clsx(s.link, isActive && s.active);
+
 // Header of every page (FR-07): the name of the app, the pages of the role
 // of the logged-in user, and Log out; a visitor gets Log in and Create an
 // account instead. While the session is being read, only the public links.
+// Its height is published as --header-height, so full-height pages such as
+// the availability board fit under it whatever the number of links.
 export default function Header() {
   const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
+  const bar = useRef(null);
+
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      document.documentElement.style.setProperty(
+        '--header-height',
+        `${el.offsetHeight}px`,
+      );
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   async function handleLogout() {
     await logout();
@@ -45,31 +65,38 @@ export default function Header() {
   }
 
   return (
-    <header>
-      <nav aria-label="Main">
-        <Link to="/">PadelBook</Link>
-        {linksFor(user).map((link) => (
-          <Fragment key={link.to}>
-            {' | '}
-            <Link to={link.to}>{link.label}</Link>
-          </Fragment>
-        ))}
-        {!loading && user && (
-          <>
-            {' | '}
-            <button type="button" onClick={handleLogout}>
-              Log out
-            </button>
-          </>
-        )}
-        {!loading && !user && (
-          <>
-            {' | '}
-            <Link to="/login">Log in</Link>
-            {' | '}
-            <Link to="/register">Create an account</Link>
-          </>
-        )}
+    <header className={s.bar} ref={bar}>
+      <nav aria-label="Main" className={s.nav}>
+        <Link to="/" className={s.brand}>
+          Padel<span>Book</span>
+        </Link>
+        <span className={s.links}>
+          {linksFor(user).map((link) => (
+            <NavLink key={link.to} to={link.to} className={linkClass}>
+              {link.label}
+            </NavLink>
+          ))}
+        </span>
+        <span className={s.account}>
+          {!loading && user && (
+            <>
+              <span className={s.who}>{user.firstName}</span>
+              <button type="button" className={s.out} onClick={handleLogout}>
+                Log out
+              </button>
+            </>
+          )}
+          {!loading && !user && (
+            <>
+              <NavLink to="/login" className={linkClass}>
+                Log in
+              </NavLink>
+              <NavLink to="/register" className={s.join}>
+                Create an account
+              </NavLink>
+            </>
+          )}
+        </span>
       </nav>
     </header>
   );

@@ -41,7 +41,13 @@ frontend/src/
   auth/             session (AuthContext), route guard (RequireAuth), roles
   components/       components shared by several pages
   pages/            one component per page, with its test next to it
+  styles/           tokens.css (colours, type, spacing) and base.css
+  assets/fonts/     Archivo, self-hosted (variable weight and width)
 ```
+
+Styling: CSS Modules (`Name.module.css` next to its component) on top of the design tokens of `src/styles/tokens.css`, with [clsx](https://github.com/lukeed/clsx) for conditional class names. No CSS framework.
+
+- **`/book`** is the court availability board and the booking form in one page: the 15 days, the courts of the chosen day by 30-minute slots (times down, courts across), and a panel where a logged-in player sets the duration and the equipment, sees the price and confirms. The chosen day and slot live in the URL (`/book?date=&courtId=&start=`), so a visitor sent to the login page comes back to the same slot. The old address `/book/new?…` opens `/book` with the same slot.
 
 - **`components/Header.jsx`** is shown above every page. Its navigation only lists the pages of the role of the logged-in user (`NAV_LINKS`: everybody, any logged-in user, staff, equipment manager or administrator), then **Log out**; a visitor gets **Log in** and **Create an account**. It only hides links: `RequireAuth` and the API still refuse a page or a request to a role that is not allowed.
 - **`components/Feedback.jsx`** shows the answer of the API after an action: the error (`role="alert"`) or the success message (`role="status"`).

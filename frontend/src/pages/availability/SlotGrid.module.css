@@ -1,0 +1,195 @@
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: 2px solid var(--ink);
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+/* Header row: sticky, like the column heads of a results table. */
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 46px;
+  padding: 0 var(--s-3);
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+  text-align: left;
+  vertical-align: middle;
+  font-stretch: var(--condensed);
+  font-size: var(--fs-sm);
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.timeHead {
+  width: 76px;
+}
+
+.rampHead {
+  width: 72px;
+}
+
+.courtType {
+  display: block;
+  font-stretch: var(--wide);
+  font-size: var(--fs-xs);
+  font-weight: 450;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-3);
+}
+
+.table td,
+.table tbody th {
+  height: 40px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+/* Full hours get the stronger rule, so the evening reads hour by hour. */
+.hour td,
+.hour th {
+  border-top: 1px solid var(--rule);
+}
+
+.time {
+  padding-left: 2px;
+  text-align: left;
+  font-stretch: var(--condensed);
+  font-size: var(--fs-md);
+  font-weight: 750;
+  letter-spacing: 0.01em;
+}
+
+.hot .time {
+  color: var(--brick-ink);
+}
+
+/* The free-court ramp: four ticks, lit for each court that can be booked. */
+.ramp {
+  padding-right: var(--s-3);
+}
+
+.bars {
+  display: flex;
+  gap: 3px;
+}
+
+.bars i {
+  width: 11px;
+  height: 7px;
+  background: var(--rule);
+  transition: background-color 220ms var(--ease-out);
+}
+
+.bars i.lit {
+  background: var(--ink-2);
+}
+
+.cell {
+  padding: 3px;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--s-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.free {
+  background: var(--free);
+  border-color: var(--rule);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease-out),
+    border-color var(--fast) var(--ease-out),
+    color var(--fast) var(--ease-out);
+}
+
+.free:hover {
+  border-color: var(--ink-2);
+  background: #fff;
+}
+
+.free:active {
+  background: var(--paper-deep);
+}
+
+.selected,
+.selected:hover {
+  background: var(--brick);
+  border-color: var(--brick);
+  color: #fff;
+}
+
+.selected:active {
+  background: var(--brick-press);
+}
+
+/* The rest of the chosen duration, below the selected start. */
+.span,
+.span:hover {
+  background: var(--brick-tint);
+  border-color: var(--brick-tint);
+  color: var(--brick-ink);
+}
+
+.short {
+  color: var(--ink-3);
+  border: 1px dashed var(--rule);
+}
+
+.booked {
+  color: var(--ink-2);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--booked-a) 0 5px,
+    var(--booked-b) 5px 10px
+  );
+}
+
+.closed {
+  color: var(--ink-2);
+  background: var(--closed);
+}
+
+.past {
+  color: var(--ink-past);
+}
+
+/* A past row keeps readable text but loses its boxes and its weight. */
+.past .time {
+  color: var(--ink-past);
+  font-weight: 500;
+}
+
+.past .slot {
+  background: none;
+  border-color: transparent;
+  color: var(--ink-past);
+  font-weight: 400;
+}
+
+.past .bars i {
+  background: var(--rule-soft);
+}

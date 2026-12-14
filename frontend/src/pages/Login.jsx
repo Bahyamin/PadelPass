@@ -7,8 +7,9 @@ import { useAuth } from '../auth/AuthContext.jsx';
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  // Message passed by another page, e.g. after the email verification.
-  const info = useLocation().state?.info;
+  // Message passed by another page, e.g. after the email verification, and
+  // the page to go back to after logging in (e.g. the chosen slot of /book).
+  const { info, from } = useLocation().state ?? {};
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -19,7 +20,7 @@ export default function Login() {
     try {
       const message = await login(email, password);
       if (message) setError(message);
-      else navigate('/');
+      else navigate(from ?? '/');
     } catch {
       setError('Could not reach the server, try again later');
     }

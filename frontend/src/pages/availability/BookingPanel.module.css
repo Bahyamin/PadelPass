@@ -1,0 +1,383 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-5) var(--s-5) var(--s-5);
+  background: var(--sheet);
+  border-left: 1px solid var(--ink);
+  scrollbar-width: thin;
+}
+
+@media (max-width: 900px) {
+  .panel {
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+    overflow: visible;
+  }
+}
+
+.title {
+  padding-bottom: var(--s-2);
+  border-bottom: 2px solid var(--ink);
+  font-stretch: var(--condensed);
+  font-size: var(--fs-sm);
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.text {
+  color: var(--ink-2);
+  max-width: 38ch;
+}
+
+/* The chosen slot, set as the panel's headline. */
+.slotTitle {
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--rule);
+}
+
+.slotName {
+  font-stretch: var(--condensed);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+
+.slotMeta {
+  margin-top: var(--s-2);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.label {
+  margin-bottom: var(--s-2);
+  padding: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segment {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 9px var(--s-2);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease-out);
+}
+
+.segment + .segment {
+  border-left: 1px solid var(--ink);
+}
+
+.segment:hover {
+  background: var(--paper-deep);
+}
+
+.segment:has(input:focus-visible) {
+  outline: 2px solid var(--brick);
+  outline-offset: -3px;
+}
+
+.segmentOn,
+.segmentOn:hover {
+  background: var(--ink);
+  color: var(--bar-ink);
+}
+
+.segmentOff,
+.segmentOff:hover {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--booked-a) 0 5px,
+    var(--booked-b) 5px 10px
+  );
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+.hint {
+  margin-top: var(--s-2);
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+
+.equipment {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.itemName {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+.itemMeta {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease-out);
+}
+
+.stepper button:hover:not(:disabled) {
+  background: var(--paper-deep);
+}
+
+.stepper button:disabled {
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+
+.stepper input {
+  width: 34px;
+  border: 0;
+  border-inline: 1px solid var(--rule);
+  background: none;
+  text-align: center;
+  font-weight: 650;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* The bill: lines, then the total in the condensed headline voice. */
+.bill {
+  margin-top: auto;
+  padding-top: var(--s-3);
+  border-top: 2px solid var(--ink);
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  padding: 2px 0;
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+.totalLabel {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.totalValue {
+  min-width: 5ch;
+  text-align: right;
+  font-stretch: var(--condensed);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.alert {
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--brick);
+  border-radius: var(--radius);
+  background: var(--brick-tint);
+  color: var(--brick-ink);
+  font-size: var(--fs-sm);
+}
+
+.primary,
+.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--s-4);
+  border-radius: var(--radius);
+  font-stretch: 85%;
+  font-size: var(--fs-md);
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease-out),
+    transform var(--fast) var(--ease-out);
+}
+
+.primary {
+  border: 0;
+  background: var(--brick);
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--brick-hover);
+}
+
+.primary:active:not(:disabled) {
+  background: var(--brick-press);
+  transform: translateY(1px);
+}
+
+.primary:disabled {
+  background: var(--rule);
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+.secondary {
+  border: 1px solid var(--ink);
+  background: none;
+  color: var(--ink);
+  min-height: 44px;
+}
+
+.secondary:hover {
+  background: var(--paper-deep);
+}
+
+/* Leaving the slot is quiet and stands apart from Confirm. */
+.clear {
+  align-self: flex-start;
+  margin-top: var(--s-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: var(--ink);
+}
+
+.visitor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.doneMark {
+  font-stretch: var(--condensed);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ok);
+}
+
+.legend {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.swatch {
+  width: 28px;
+  height: 16px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+}
+
+.swFree {
+  background: var(--free);
+  border-color: var(--rule);
+}
+
+.swSelected {
+  background: var(--brick);
+}
+
+.swBooked {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--booked-a) 0 4px,
+    var(--booked-b) 4px 8px
+  );
+  border-color: var(--rule-soft);
+}
+
+.swClosed {
+  background: var(--closed);
+}
+
+.swShort {
+  border: 1px dashed var(--rule);
+}
