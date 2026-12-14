@@ -38,6 +38,11 @@
 }
 
 .caption {
+  /* The headline is the caption of a table wider than a phone: it stays
+     at the left edge and wraps within the screen instead of scrolling off. */
+  position: sticky;
+  left: 0;
+  max-width: calc(100vw - 2 * var(--s-4));
   padding-bottom: var(--s-4);
   text-align: left;
   font-stretch: var(--condensed);
@@ -169,4 +174,20 @@
 
 .done .who {
   color: var(--ink-2);
+}
+
+/* On a phone: the date on its own row, then previous, next and today. */
+@media (max-width: 600px) {
+  .day {
+    order: -1;
+    width: 100%;
+  }
+
+  .days > button {
+    margin-bottom: 0;
+  }
+
+  .days {
+    align-items: center;
+  }
 }

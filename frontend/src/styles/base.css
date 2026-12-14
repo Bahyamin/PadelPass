@@ -30,6 +30,19 @@ p {
   margin: 0;
 }
 
+/* No word left alone on the last line of a paragraph, and headings split
+   into lines of even length. Page headlines set their own balance. */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 button,
 input,
 select,
