@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import clsx from 'clsx';
+import {
+  Alert,
+  Button,
+  Page,
+  Question,
+  Section,
+  Table,
+} from '../components/ui';
+import s from './MyBookings.module.css';
 
 const STATUS_LABELS = {
   CONFIRMED: 'Confirmed',
@@ -21,6 +31,23 @@ const dayLabel = (day) =>
     year: 'numeric',
   });
 
+// The day of the headline, without the year: "Tuesday 15 December".
+const headlineDay = (day) =>
+  new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+
+// What is left to pay: nothing for a cancelled booking.
+const paymentLabel = (b) =>
+  b.status === 'CANCELLED' && b.paymentStatus !== 'PAID'
+    ? 'Nothing to pay'
+    : (PAYMENT_LABELS[b.paymentStatus] ?? b.paymentStatus);
+
+// The past list shows the last ones until the player asks for all.
+const PAST_SHOWN = 10;
+
 const equipmentLabel = (equipment) =>
   equipment.length
     ? equipment.map((e) => `${e.quantity} × ${e.name}`).join(', ')
@@ -33,78 +60,150 @@ const equipmentLabel = (equipment) =>
 function BookingActions({ booking, rules, onChangeSlot, onCancel }) {
   if (booking.status !== 'CONFIRMED') return null;
   return (
-    <>
-      <Link to={`/my-bookings/${booking.id}/equipment`}>Change equipment</Link>{' '}
-      <button
-        type="button"
+    <div className={s.actions}>
+      <Link to={`/my-bookings/${booking.id}/equipment`} className={s.link}>
+        Change equipment
+      </Link>{' '}
+      <Button
+        variant="secondary"
+        size="small"
         disabled={!booking.canChange}
         onClick={() => onChangeSlot(booking)}
       >
         Change the slot
-      </button>{' '}
-      <button
-        type="button"
+      </Button>{' '}
+      <Button
+        variant="quiet"
         disabled={!booking.canChange}
         onClick={() => onCancel(booking)}
       >
         Cancel
-      </button>
+      </Button>
       {!booking.canChange && (
         <>
           {' '}
-          <span>
+          <span className={s.deadline}>
             {`Less than ${rules.changeDeadlineHours} hours before the start: ` +
               `call the club at ${rules.clubPhone}.`}
           </span>
         </>
       )}
-    </>
+    </div>
   );
 }
 
 // One list of bookings (upcoming or past), as a table. With actions, each
 // confirmed booking gets its action buttons.
-function BookingTable({ title, bookings, empty, actions }) {
+function BookingTable({ title, bookings, empty, actions, past = false }) {
+  const [all, setAll] = useState(false);
+  const shown = past && !all ? bookings.slice(0, PAST_SHOWN) : bookings;
   return (
-    <section aria-label={title}>
-      <h2>{title}</h2>
+    <Section title={title}>
       {bookings.length === 0 ? (
-        <p>{empty}</p>
+        <p className={s.empty}>{empty}</p>
       ) : (
-        <table>
+        <Table stacked className={clsx(past && s.past)}>
           <thead>
             <tr>
               <th scope="col">Date</th>
               <th scope="col">Time</th>
               <th scope="col">Court</th>
-              <th scope="col">Duration</th>
+              <th scope="col" data-align="end">
+                Duration
+              </th>
               <th scope="col">Equipment</th>
-              <th scope="col">Total price</th>
+              <th scope="col" data-align="end">
+                Total price
+              </th>
               <th scope="col">Status</th>
               <th scope="col">Payment</th>
               {actions && <th scope="col">Actions</th>}
             </tr>
           </thead>
           <tbody>
-            {bookings.map((b) => (
+            {shown.map((b) => (
               <tr key={b.id}>
-                <td>{dayLabel(b.date)}</td>
-                <td>
+                <td className={s.date}>{dayLabel(b.date)}</td>
+                <td data-label="Time" className={s.nowrap}>
                   {b.start} - {b.end}
                 </td>
-                <td>{b.courtName}</td>
-                <td>{b.duration} min</td>
-                <td>{equipmentLabel(b.equipment)}</td>
-                <td>{b.totalPrice} EUR</td>
-                <td>{STATUS_LABELS[b.status] ?? b.status}</td>
-                <td>{PAYMENT_LABELS[b.paymentStatus] ?? b.paymentStatus}</td>
+                <td data-label="Court" className={s.court}>
+                  {b.courtName}
+                </td>
+                <td data-label="Duration" data-align="end" className={s.nowrap}>
+                  {b.duration} min
+                </td>
+                <td data-label="Equipment" className={s.equipment}>
+                  {equipmentLabel(b.equipment)}
+                </td>
+                <td
+                  data-label="Total price"
+                  data-align="end"
+                  className={s.price}
+                >
+                  {b.totalPrice} EUR
+                </td>
+                <td data-label="Status" className={clsx(s.status, s[b.status])}>
+                  {STATUS_LABELS[b.status] ?? b.status}
+                </td>
+                <td
+                  data-label="Payment"
+                  className={clsx(
+                    s.payment,
+                    b.status !== 'CANCELLED' && s[b.paymentStatus],
+                  )}
+                >
+                  {paymentLabel(b)}
+                </td>
                 {actions && <td>{actions(b)}</td>}
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       )}
-    </section>
+      {shown.length < bookings.length && (
+        <Button
+          variant="secondary"
+          className={s.more}
+          onClick={() => setAll(true)}
+        >
+          {`Show all past bookings (${bookings.length})`}
+        </Button>
+      )}
+    </Section>
+  );
+}
+
+// The headline of the page: the next game, or an invitation to book.
+function NextGame({ booking }) {
+  if (!booking) {
+    return (
+      <div className={s.next}>
+        <p className={s.headline}>Nothing on the books yet</p>
+        <Button to="/book">Book a court</Button>
+      </div>
+    );
+  }
+  return (
+    <div className={s.next}>
+      <div>
+        <p className={s.headline}>
+          Next game:{' '}
+          <span className={s.when}>
+            {headlineDay(booking.date)}, {booking.start}
+          </span>
+        </p>
+        <p className={s.dek}>
+          {booking.courtName}, {booking.duration} minutes.{' '}
+          {booking.paymentStatus === 'PAID'
+            ? `${booking.totalPrice} EUR, paid.`
+            : `${booking.totalPrice} EUR to pay at the club.`}
+        </p>
+      </div>
+      <Button variant="secondary" to="/book">
+        Book a court
+      </Button>
+    </div>
   );
 }
 
@@ -164,27 +263,27 @@ export default function MyBookings() {
     />
   );
 
+  const next = bookings?.upcoming.find((b) => b.status === 'CONFIRMED');
+
   return (
-    <main>
-      <h1>My bookings</h1>
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+    <Page title="My bookings" className={s.page}>
+      {bookings && <NextGame booking={next} />}
+      {error && <Alert>{error}</Alert>}
+      {message && <Alert tone="success">{message}</Alert>}
       {toCancel && (
-        <section aria-label="Cancel a booking">
-          <p>
-            {`Cancel your booking of ${dayLabel(toCancel.date)}, ` +
-              `${toCancel.start} - ${toCancel.end}, ${toCancel.courtName}? ` +
-              'The slot will be free for other players.'}
-          </p>
-          <button type="button" onClick={confirmCancel}>
-            Yes, cancel the booking
-          </button>{' '}
-          <button type="button" onClick={() => setToCancel(null)}>
-            Keep my booking
-          </button>
-        </section>
+        <Question
+          label="Cancel a booking"
+          confirm="Yes, cancel the booking"
+          cancel="Keep my booking"
+          onConfirm={confirmCancel}
+          onCancel={() => setToCancel(null)}
+        >
+          {`Cancel your booking of ${dayLabel(toCancel.date)}, ` +
+            `${toCancel.start} - ${toCancel.end}, ${toCancel.courtName}? ` +
+            'The slot will be free for other players.'}
+        </Question>
       )}
-      {!bookings && !error && <p>Loading…</p>}
+      {!bookings && !error && <p className={s.empty}>Loading…</p>}
       {bookings && (
         <>
           <BookingTable
@@ -197,12 +296,10 @@ export default function MyBookings() {
             title="Past bookings"
             bookings={bookings.past}
             empty="No past booking."
+            past
           />
         </>
       )}
-      <p>
-        <Link to="/book">Book a court</Link>
-      </p>
-    </main>
+    </Page>
   );
 }

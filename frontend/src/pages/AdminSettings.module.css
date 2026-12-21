@@ -1,0 +1,121 @@
+.page {
+  display: grid;
+  gap: var(--s-7);
+}
+
+.intro {
+  color: var(--ink-2);
+  font-size: var(--fs-md);
+}
+
+/* Opening hours beside the booking parameters, pricing below. */
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-7);
+}
+
+.form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.start {
+  justify-self: start;
+}
+
+.check {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brick);
+  cursor: pointer;
+}
+
+.time {
+  min-height: 36px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.time:disabled {
+  border-color: var(--rule);
+  background: transparent;
+  color: var(--ink-faint);
+}
+
+/* A closed day reads as closed. */
+.closed th {
+  color: var(--ink-3);
+}
+
+.number input {
+  max-width: 8rem;
+}
+
+.day {
+  font-weight: 650;
+}
+
+.price {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+
+/* Add or edit a rule: the fields in one row under the table. */
+.ruleForm {
+  display: grid;
+  grid-template-columns:
+    minmax(9rem, 1fr) minmax(7rem, 0.8fr) minmax(7rem, 0.8fr)
+    minmax(9rem, 1fr) minmax(10rem, 1.4fr);
+  align-items: end;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  border-top: 2px solid var(--ink);
+  background: var(--sheet);
+}
+
+.formTitle {
+  grid-column: 1 / -1;
+  font-stretch: var(--condensed);
+  font-size: var(--fs-md);
+  font-weight: 750;
+}
+
+.formActions {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--s-4);
+}
+
+@media (max-width: 1100px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ruleForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .ruleForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.note {
+  color: var(--ink-2);
+}

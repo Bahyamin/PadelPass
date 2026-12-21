@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Alert, Button, Field } from '../components/ui';
+import AuthPage, { AuthForm } from './auth/AuthPage.jsx';
+import s from './auth/AuthPage.module.css';
+
+const TITLE = 'Email verification';
 
 // Page opened from the link of the verification email (FR-02):
 // /verify-email?token=... activates the account and goes to the login page.
@@ -39,25 +44,31 @@ export default function VerifyEmail() {
 
   if (checking) {
     return (
-      <main>
-        <h1>Email verification</h1>
-        <p>Checking your link…</p>
-      </main>
+      <AuthPage title={TITLE}>
+        <p className={s.waiting}>Checking your link…</p>
+      </AuthPage>
     );
   }
 
   return (
-    <main>
-      <h1>Email verification</h1>
-      {error && <p role="alert">{error}</p>}
+    <AuthPage
+      title={TITLE}
+      links={
+        <p>
+          <Link to="/login">Back to the login</Link>
+        </p>
+      }
+    >
+      {error && <Alert>{error}</Alert>}
       <ResendForm />
-    </main>
+    </AuthPage>
   );
 }
 
 function ResendForm() {
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
+  // The answer of the API: { tone, text }, a success or an error.
+  const [answer, setAnswer] = useState(null);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -68,29 +79,32 @@ function ResendForm() {
         body: JSON.stringify({ email }),
       });
       const data = await res.json();
-      setMessage(res.ok ? data.message : data.error.message);
+      setAnswer(
+        res.ok
+          ? { tone: 'success', text: data.message }
+          : { tone: 'error', text: data.error.message },
+      );
     } catch {
-      setMessage('Could not reach the server, try again later');
+      setAnswer({
+        tone: 'error',
+        text: 'Could not reach the server, try again later',
+      });
     }
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>Get a new verification link</h2>
-      <p>
-        <label>
-          Email{' '}
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            required
-          />
-        </label>
-      </p>
-      <button type="submit">Send a new link</button>
-      {message && <p role="status">{message}</p>}
-    </form>
+    <AuthForm onSubmit={handleSubmit}>
+      <h2 className={s.sectionTitle}>Get a new verification link</h2>
+      <Field
+        label="Email"
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        autoComplete="email"
+        required
+      />
+      <Button type="submit">Send a new link</Button>
+      {answer && <Alert tone={answer.tone}>{answer.text}</Alert>}
+    </AuthForm>
   );
 }

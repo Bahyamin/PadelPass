@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import RequireAuth from './auth/RequireAuth.jsx';
 import { ADMIN, EQUIPMENT_MANAGER, STAFF } from './auth/roles.js';
 import Header from './components/Header.jsx';
@@ -6,7 +6,6 @@ import AdminCourts from './pages/AdminCourts.jsx';
 import AdminSettings from './pages/AdminSettings.jsx';
 import AdminStaff from './pages/AdminStaff.jsx';
 import Availability from './pages/Availability.jsx';
-import BookCourt from './pages/BookCourt.jsx';
 import BookingDetails from './pages/BookingDetails.jsx';
 import BookingEquipment from './pages/BookingEquipment.jsx';
 import ChangeBooking from './pages/ChangeBooking.jsx';
@@ -27,6 +26,13 @@ import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import VerifyEmail from './pages/VerifyEmail.jsx';
 
+// The booking form now lives in the panel of /book: an old /book/new link
+// (with ?date=&courtId=&start=) opens /book with the same slot chosen.
+function BookNewRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/book${search}`} replace />;
+}
+
 // Pages of the app (SDD 5.2), under the header shared by every page.
 export default function App() {
   return (
@@ -41,14 +47,7 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/book" element={<Availability />} />
-        <Route
-          path="/book/new"
-          element={
-            <RequireAuth>
-              <BookCourt />
-            </RequireAuth>
-          }
-        />
+        <Route path="/book/new" element={<BookNewRedirect />} />
         <Route
           path="/my-bookings"
           element={

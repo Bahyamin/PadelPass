@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import {
+  Alert,
+  Button,
+  Field,
+  Page,
+  Section,
+  Segmented,
+} from '../components/ui';
+import s from './StaffBooking.module.css';
 
 const DURATIONS = [60, 90];
 
@@ -34,6 +43,8 @@ export default function StaffBooking() {
   const [duration, setDuration] = useState(60);
   const [error, setError] = useState('');
   const [booked, setBooked] = useState(null);
+  // While a booking is sent, the button waits: no booking twice.
+  const [sending, setSending] = useState(false);
 
   // The grid of the chosen day gives the courts and their free start times.
   useEffect(() => {
@@ -65,7 +76,9 @@ export default function StaffBooking() {
 
   async function handleBook(event) {
     event.preventDefault();
+    if (sending) return;
     setBooked(null);
+    setSending(true);
     const [data, bookError] = await callApi('/api/staff/bookings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -77,6 +90,7 @@ export default function StaffBooking() {
         ...(who === 'player' ? { playerId: player?.id } : { guest }),
       }),
     });
+    setSending(false);
     setError(bookError ?? '');
     if (!data) return;
     setBooked(data);
@@ -84,104 +98,95 @@ export default function StaffBooking() {
   }
 
   return (
-    <main>
-      <h1>Book for a player</h1>
+    <Page title="Book for a player" className={s.page}>
+      <div className={s.layout}>
+        <Section title="Player or guest">
+          <Segmented
+            legend="Who plays"
+            hideLegend
+            name="who"
+            value={who}
+            onChange={setWho}
+            options={[
+              { value: 'player', label: 'Registered player' },
+              { value: 'guest', label: 'Guest' },
+            ]}
+          />
 
-      <section aria-label="Player or guest">
-        <h2>Player or guest</h2>
-        <p>
-          <label>
-            <input
-              type="radio"
-              name="who"
-              checked={who === 'player'}
-              onChange={() => setWho('player')}
-            />{' '}
-            Registered player
-          </label>{' '}
-          <label>
-            <input
-              type="radio"
-              name="who"
-              checked={who === 'guest'}
-              onChange={() => setWho('guest')}
-            />{' '}
-            Guest
-          </label>
-        </p>
-
-        {who === 'player' ? (
-          <>
-            <form onSubmit={handleSearch}>
-              <label>
-                Name, email or phone{' '}
-                <input
+          {who === 'player' ? (
+            <>
+              <form onSubmit={handleSearch} className={s.search}>
+                <Field
+                  label="Name, email or phone"
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   required
                 />
-              </label>{' '}
-              <button type="submit">Search</button>
-            </form>
-            {results?.length === 0 && <p>No player found.</p>}
-            {results?.length > 0 && (
-              <ul aria-label="Players found">
-                {results.map((p) => (
-                  <li key={p.id}>
-                    {`${fullName(p)}, ${p.email}, ${p.phone}`}{' '}
-                    <button type="button" onClick={() => setPlayer(p)}>
-                      Choose {fullName(p)}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p>
-              {player
-                ? `Booking for: ${fullName(player)}, ${player.email}`
-                : 'No player chosen yet.'}
-            </p>
-          </>
-        ) : (
-          <p>
-            <label>
-              Guest name{' '}
-              <input
+                <Button type="submit" variant="secondary">
+                  Search
+                </Button>
+              </form>
+              {results?.length === 0 && (
+                <p className={s.note}>No player found.</p>
+              )}
+              {results?.length > 0 && (
+                <ul aria-label="Players found" className={s.results}>
+                  {results.map((p) => (
+                    <li
+                      key={p.id}
+                      className={player?.id === p.id ? s.chosen : undefined}
+                    >
+                      <span className={s.person}>
+                        {`${fullName(p)}, ${p.email}, ${p.phone}`}
+                      </span>{' '}
+                      <Button
+                        variant="secondary"
+                        size="small"
+                        onClick={() => setPlayer(p)}
+                      >
+                        Choose {fullName(p)}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className={player ? s.for : s.note}>
+                {player
+                  ? `Booking for: ${fullName(player)}, ${player.email}`
+                  : 'No player chosen yet.'}
+              </p>
+            </>
+          ) : (
+            <div className={s.pair}>
+              <Field
+                label="Guest name"
                 value={guest.name}
                 onChange={(e) => setGuest({ ...guest, name: e.target.value })}
               />
-            </label>{' '}
-            <label>
-              Guest phone{' '}
-              <input
+              <Field
+                label="Guest phone"
                 type="tel"
                 value={guest.phone}
                 onChange={(e) => setGuest({ ...guest, phone: e.target.value })}
               />
-            </label>
-          </p>
-        )}
-      </section>
+            </div>
+          )}
+        </Section>
 
-      <section aria-label="Slot">
-        <h2>Slot</h2>
-        <form onSubmit={handleBook}>
-          <p>
-            <label>
-              Day{' '}
-              <input
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                required
-              />
-            </label>
-          </p>
-          <p>
-            <label>
-              Court{' '}
-              <select
+        <Section title="Slot" className={s.slot}>
+          <form onSubmit={handleBook} className={s.form}>
+            <Field
+              label="Day"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              required
+            />
+            <div className={s.pair}>
+              <Field
+                as="select"
+                label="Court"
                 value={courtId}
                 onChange={(e) => setCourtId(e.target.value)}
                 required
@@ -192,13 +197,10 @@ export default function StaffBooking() {
                     {c.name}
                   </option>
                 ))}
-              </select>
-            </label>
-          </p>
-          <p>
-            <label>
-              Start time{' '}
-              <select
+              </Field>
+              <Field
+                as="select"
+                label="Start time"
                 value={start}
                 onChange={(e) => setStart(e.target.value)}
                 required
@@ -209,41 +211,38 @@ export default function StaffBooking() {
                     {time}
                   </option>
                 ))}
-              </select>
-            </label>
-          </p>
-          <fieldset>
-            <legend>Duration</legend>
-            {DURATIONS.map((minutes) => (
-              <label key={minutes}>
-                <input
-                  type="radio"
-                  name="duration"
-                  value={minutes}
-                  checked={Number(duration) === minutes}
-                  onChange={(e) => setDuration(e.target.value)}
-                />{' '}
-                {minutes} minutes{' '}
-              </label>
-            ))}
-          </fieldset>
-          <button type="submit">Book</button>
-        </form>
-      </section>
-
-      {error && <p role="alert">{error}</p>}
-      {booked && (
-        <p role="status">
-          {`Booking created: ${booked.courtName}, ${booked.date}, ` +
-            `${booked.start} to ${booked.end}, for ` +
-            `${booked.player ? fullName(booked.player) : booked.guest.name}. ` +
-            `Price: ${booked.totalPrice} EUR.`}{' '}
-          <Link to={`/staff/bookings/${booked.id}`}>See the booking</Link>
-        </p>
-      )}
-      <p>
-        <Link to="/staff/planning">Back to the planning</Link>
-      </p>
-    </main>
+              </Field>
+            </div>
+            <Segmented
+              legend="Duration"
+              name="duration"
+              plain
+              value={Number(duration)}
+              onChange={setDuration}
+              options={DURATIONS.map((minutes) => ({
+                value: minutes,
+                label: `${minutes} minutes`,
+              }))}
+            />
+            {error && <Alert>{error}</Alert>}
+            {booked && (
+              <Alert tone="success">
+                {`Booking created: ${booked.courtName}, ${booked.date}, ` +
+                  `${booked.start} to ${booked.end}, for ` +
+                  `${booked.player ? fullName(booked.player) : booked.guest.name}. ` +
+                  `Price: ${booked.totalPrice} EUR.`}{' '}
+                <Link to={`/staff/bookings/${booked.id}`}>See the booking</Link>
+              </Alert>
+            )}
+            <Button type="submit" disabled={sending} className={s.submit}>
+              Book
+            </Button>
+          </form>
+        </Section>
+      </div>
+      <Link to="/staff/planning" className={s.back}>
+        Back to the planning
+      </Link>
+    </Page>
   );
 }

@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { sendJson } from '../api/client.js';
 import useApi from '../hooks/useApi.js';
+import { Alert, Button, Page, Section, Segmented } from '../components/ui';
+import s from './PickUpEquipment.module.css';
+
+const TITLE = 'Equipment return';
 
 const CONDITIONS = [
   { value: 'OK', label: 'OK' },
@@ -24,20 +28,25 @@ export default function ReturnEquipment() {
   const [conditions, setConditions] = useState({}); // { [rentalId]: 'OK' }
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  // While the return is sent, the button waits: no return twice.
+  const [sending, setSending] = useState(false);
 
   const back = (
-    <p>
-      <Link to={`/staff/bookings/${id}`}>Back to the booking</Link>
-    </p>
+    <Link to={`/staff/bookings/${id}`} className={s.back}>
+      Back to the booking
+    </Link>
   );
 
   if (!booking) {
     return (
-      <main>
-        <h1>Equipment return</h1>
-        {loadError ? <p role="alert">{loadError}</p> : <p>Loading…</p>}
+      <Page title={TITLE} width="medium" className={s.page}>
+        {loadError ? (
+          <Alert>{loadError}</Alert>
+        ) : (
+          <p className={s.note}>Loading…</p>
+        )}
         {back}
-      </main>
+      </Page>
     );
   }
 
@@ -47,6 +56,8 @@ export default function ReturnEquipment() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (sending) return;
+    setSending(true);
     const [data, saveError] = await sendJson(
       `/api/staff/bookings/${id}/return`,
       {
@@ -56,6 +67,7 @@ export default function ReturnEquipment() {
         })),
       },
     );
+    setSending(false);
     setError(saveError ?? '');
     if (!data) return;
     setMessage(
@@ -67,9 +79,8 @@ export default function ReturnEquipment() {
   }
 
   return (
-    <main>
-      <h1>Equipment return</h1>
-      <p>
+    <Page title={TITLE} width="medium" className={s.page}>
+      <p className={s.slot}>
         {`${booking.courtName}, ${booking.date}, ${booking.start} to ` +
           `${booking.end}: ` +
           (booking.player
@@ -77,53 +88,52 @@ export default function ReturnEquipment() {
             : booking.guest.name)}
       </p>
       {pending.length === 0 ? (
-        <p>No item is waiting to be returned.</p>
+        <p className={s.note}>No item is waiting to be returned.</p>
       ) : (
-        <form onSubmit={handleSubmit}>
-          {pending.map((rental) => (
-            <fieldset key={rental.id}>
-              <legend>{`${rental.code} (${rental.typeName})`}</legend>
-              {CONDITIONS.map((condition) => (
-                <label key={condition.value}>
-                  <input
-                    type="radio"
-                    name={`condition-${rental.id}`}
-                    value={condition.value}
-                    checked={conditions[rental.id] === condition.value}
-                    onChange={() => {
-                      setConditions({
-                        ...conditions,
-                        [rental.id]: condition.value,
-                      });
-                      setMessage('');
-                    }}
-                  />{' '}
-                  {condition.label}{' '}
-                </label>
-              ))}
-            </fieldset>
-          ))}
-          <button type="submit" disabled={!allChosen}>
+        <form onSubmit={handleSubmit} className={s.form}>
+          <div className={s.returns}>
+            {pending.map((rental) => (
+              <Segmented
+                key={rental.id}
+                legend={`${rental.code} (${rental.typeName})`}
+                name={`condition-${rental.id}`}
+                plain
+                value={conditions[rental.id]}
+                onChange={(condition) => {
+                  setConditions({ ...conditions, [rental.id]: condition });
+                  setMessage('');
+                }}
+                options={CONDITIONS}
+              />
+            ))}
+          </div>
+          {error && <Alert>{error}</Alert>}
+          <Button
+            type="submit"
+            disabled={!allChosen || sending}
+            className={s.submit}
+          >
             Validate the return
-          </button>
+          </Button>
         </form>
       )}
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+      {message && <Alert tone="success">{message}</Alert>}
       {returned.length > 0 && (
-        <section aria-label="Items returned">
-          <h2>Items returned</h2>
-          <ul>
+        <Section title="Items returned">
+          <ul className={s.list}>
             {returned.map((rental) => (
-              <li key={rental.id}>
+              <li
+                key={rental.id}
+                className={rental.returnCondition !== 'OK' ? s.bad : undefined}
+              >
                 {`${rental.code} (${rental.typeName}): ` +
                   CONDITION_LABELS[rental.returnCondition]}
               </li>
             ))}
           </ul>
-        </section>
+        </Section>
       )}
       {back}
-    </main>
+    </Page>
   );
 }

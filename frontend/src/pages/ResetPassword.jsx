@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Alert, Button, Field } from '../components/ui';
+import AuthPage, { AuthForm } from './auth/AuthPage.jsx';
+
+const TITLE = 'Choose a new password';
 
 // Choose a new password (FR-04), opened from the link of the email
 // (/reset-password?token=...). The API checks the link (single-use, 1 hour)
@@ -42,55 +46,49 @@ export default function ResetPassword() {
 
   if (!token) {
     return (
-      <main>
-        <h1>Choose a new password</h1>
-        <p role="alert">This reset link is not valid</p>
-        <p>
-          <Link to="/forgot-password">Ask for a new link</Link>
-        </p>
-      </main>
+      <AuthPage
+        title={TITLE}
+        links={
+          <p>
+            <Link to="/forgot-password">Ask for a new link</Link>
+          </p>
+        }
+      >
+        <Alert>This reset link is not valid</Alert>
+      </AuthPage>
     );
   }
 
   const field = (name, label, value, setValue) => (
-    <p>
-      <label>
-        {label}{' '}
-        <input
-          name={name}
-          type="password"
-          value={value}
-          onChange={(e) => {
-            setValue(e.target.value);
-            setErrors({});
-          }}
-          autoComplete="new-password"
-          aria-invalid={errors[name] ? true : undefined}
-          aria-describedby={errors[name] ? `${name}-error` : undefined}
-        />
-      </label>{' '}
-      {errors[name] && (
-        <span id={`${name}-error`} role="alert">
-          {errors[name]}
-        </span>
-      )}
-    </p>
+    <Field
+      label={label}
+      name={name}
+      type="password"
+      value={value}
+      onChange={(e) => {
+        setValue(e.target.value);
+        setErrors({});
+      }}
+      autoComplete="new-password"
+      error={errors[name]}
+    />
   );
 
   return (
-    <main>
-      <h1>Choose a new password</h1>
-      <p>At least 8 characters, with a letter and a digit.</p>
-      <form onSubmit={handleSubmit} noValidate>
+    <AuthPage
+      title={TITLE}
+      intro="At least 8 characters, with a letter and a digit."
+    >
+      <AuthForm onSubmit={handleSubmit} noValidate>
         {field('password', 'New password', password, setPassword)}
         {field('confirm', 'Confirm the new password', confirm, setConfirm)}
         {errors.form && (
-          <p role="alert">
+          <Alert>
             {errors.form} <Link to="/forgot-password">Ask for a new link</Link>
-          </p>
+          </Alert>
         )}
-        <button type="submit">Change my password</button>
-      </form>
-    </main>
+        <Button type="submit">Change my password</Button>
+      </AuthForm>
+    </AuthPage>
   );
 }

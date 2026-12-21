@@ -1,0 +1,53 @@
+.page {
+  display: grid;
+  gap: var(--s-5);
+}
+
+/* The item or the player, as the headline of the history. */
+.title {
+  font-stretch: var(--condensed);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  color: var(--ink-3);
+}
+
+.link {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration-color: var(--ink-faint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--brick-ink);
+  }
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* An item still out, or an incident: said in brick ink. */
+.out,
+.incident {
+  color: var(--brick-ink);
+  font-weight: 650;
+}
+
+.back {
+  justify-self: start;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration-color: var(--ink-faint);
+}
