@@ -1,0 +1,114 @@
+/* PadelBook design tokens: the "sports paper" world, calmed.
+   A pale rosé newsprint ground, warm charcoal ink, one muted brick red
+   for selection and the main action, condensed Archivo for headlines. */
+
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('../assets/fonts/archivo-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('../assets/fonts/archivo-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Paper */
+  --paper: #f6e9e7;
+  --paper-deep: #eedcd8;
+  --sheet: #fffaf9;
+  --rule: #e0cbc6;
+  --rule-soft: #ead9d5;
+
+  /* Ink */
+  --ink: #2b2426;
+  --ink-2: #5b4d4a;
+  --ink-3: #6c5b57;
+  --ink-faint: #b9a4a0;
+  --ink-past: #6f5e5a;
+  /* The border of a field or a select at rest: 3:1 on sheet and paper
+     (WCAG 1.4.11), where Ink Faint was only 2.3:1. */
+  --control-border: #8f7a75;
+
+  /* Shell (top bar) */
+  --bar: #2b2426;
+  --bar-ink: #f6ece9;
+  --bar-ink-2: #cbb9b4;
+  /* The outline of the buttons on the bar (Log out, Log in). */
+  --bar-rule: #6b5c5a;
+  /* Brick that reads on the charcoal bar: wordmark, focus ring. */
+  --bar-accent: #e0a39c;
+
+  /* Brick: section band, selection, main action */
+  --brick: #9e3b37;
+  --brick-hover: #8a312e;
+  --brick-press: #772a27;
+  --brick-tint: #f4e1dd;
+  --brick-ink: #8f3430;
+  /* Text and icons set on a brick fill. */
+  --on-brick: #ffffff;
+
+  /* Slot states */
+  --free: var(--sheet);
+  /* A free slot under the pointer: a touch brighter than the sheet. */
+  --free-hover: #ffffff;
+  --booked-a: #ecdcd8;
+  --booked-b: #f4e8e5;
+  --closed: #e6d6d2;
+  --ok: #3f6b4f;
+  --ok-tint: #e3ece5;
+
+  /* Anything that cannot be chosen: booked slots, impossible options. */
+  --hatch: repeating-linear-gradient(
+    135deg,
+    var(--booked-a) 0 5px,
+    var(--booked-b) 5px 10px
+  );
+
+  /* Type */
+  --font: 'Archivo', system-ui, sans-serif;
+  --wide: 100%;
+  --condensed: 68%;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 2rem;
+  --fs-display: clamp(2.5rem, 2rem + 1.6vw, 3.5rem);
+  /* Tracking of small uppercase labels and column heads. */
+  --track-caps: 0.08em;
+
+  /* Space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  /* Shape and motion */
+  --radius: 3px;
+  --shadow-panel:
+    0 1px 2px rgb(43 36 38 / 0.06), 0 8px 24px rgb(43 36 38 / 0.06);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 140ms;
+  --header-height: 56px;
+}

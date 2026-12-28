@@ -1,0 +1,13 @@
+.section {
+  display: grid;
+  align-content: start;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.title {
+  font-stretch: var(--condensed);
+  font-size: var(--fs-lg);
+  font-weight: 750;
+  line-height: 1.15;
+}

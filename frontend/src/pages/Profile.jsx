@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { Alert, Button, Field, Page, Section } from '../components/ui';
+import s from './Profile.module.css';
 
 // The fields the player can change (FR-05). The email is shown, not editable.
 const FIELDS = [
@@ -84,84 +86,87 @@ export default function Profile() {
     }
   }
 
+  const field = ({ name, label, autoComplete, type = 'text' }) => (
+    <Field
+      key={name}
+      label={label}
+      name={name}
+      type={type}
+      value={form[name]}
+      onChange={handleChange}
+      autoComplete={autoComplete}
+      error={errors[name]}
+    />
+  );
+  const [firstName, lastName, phone] = FIELDS;
+
   return (
-    <main>
-      <h1>My profile</h1>
-      <form onSubmit={handleSubmit} noValidate>
-        {FIELDS.map(({ name, label, autoComplete, type = 'text' }) => (
-          <p key={name}>
-            <label>
-              {label}{' '}
-              <input
-                name={name}
-                type={type}
-                value={form[name]}
-                onChange={handleChange}
-                autoComplete={autoComplete}
-                aria-invalid={errors[name] ? true : undefined}
-                aria-describedby={errors[name] ? `${name}-error` : undefined}
-              />
-            </label>{' '}
-            {errors[name] && (
-              <span id={`${name}-error`} role="alert">
-                {errors[name]}
-              </span>
-            )}
-          </p>
-        ))}
-        <p>
-          Email: <span>{user.email}</span>{' '}
-          <small>(the email cannot be changed)</small>
+    <Page title="My profile" width="medium" className={s.layout}>
+      <form onSubmit={handleSubmit} noValidate className={s.form}>
+        <div className={s.pair}>
+          {field(firstName)}
+          {field(lastName)}
+        </div>
+        {field(phone)}
+        <p className={s.email}>
+          <span className={s.emailLabel}>Email</span>
+          <span>{user.email}</span>
+          <small className={s.note}>(the email cannot be changed)</small>
         </p>
-        {errors.form && <p role="alert">{errors.form}</p>}
-        {message && <p role="status">{message}</p>}
-        <button type="submit">Save my profile</button>
+        {errors.form && <Alert>{errors.form}</Alert>}
+        {message && <Alert tone="success">{message}</Alert>}
+        <Button type="submit" className={s.start}>
+          Save my profile
+        </Button>
       </form>
 
-      <section aria-label="My data">
-        <h2>My data</h2>
-        <p>
-          <a href="/api/users/me/export" download>
+      <Section title="My data" className={s.data}>
+        <p className={s.text}>
+          <a href="/api/users/me/export" download className={s.export}>
             Export my data
           </a>{' '}
           (a JSON file with my profile and my bookings)
         </p>
         {user.role === 'PLAYER' &&
           (deleting ? (
-            <form onSubmit={handleDelete}>
+            <form onSubmit={handleDelete} className={s.question}>
               <p>
                 Delete my account? My name, email and phone will be erased and
                 my upcoming bookings cancelled. This cannot be undone.
               </p>
-              <label>
-                Password{' '}
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  required
-                />
-              </label>{' '}
-              <button type="submit">Yes, delete my account</button>{' '}
-              <button
-                type="button"
-                onClick={() => {
-                  setDeleting(false);
-                  setPassword('');
-                  setDeleteError('');
-                }}
-              >
-                Keep my account
-              </button>
-              {deleteError && <p role="alert">{deleteError}</p>}
+              <Field
+                label="Password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+              <div className={s.answers}>
+                <Button type="submit">Yes, delete my account</Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setDeleting(false);
+                    setPassword('');
+                    setDeleteError('');
+                  }}
+                >
+                  Keep my account
+                </Button>
+              </div>
+              {deleteError && <Alert>{deleteError}</Alert>}
             </form>
           ) : (
-            <button type="button" onClick={() => setDeleting(true)}>
+            <Button
+              variant="secondary"
+              className={s.start}
+              onClick={() => setDeleting(true)}
+            >
               Delete my account
-            </button>
+            </Button>
           ))}
-      </section>
-    </main>
+      </Section>
+    </Page>
   );
 }

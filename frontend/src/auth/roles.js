@@ -9,3 +9,17 @@ export const ADMIN = ['ADMIN'];
 export function hasRole(user, allowedRoles) {
   return Boolean(user) && allowedRoles.includes(user.role);
 }
+
+// The page each role starts on, after logging in or on "/": a visitor and a
+// player on the court board, the desk on the day's planning, the equipment
+// manager on the inventory, the administrator on the dashboard.
+const HOME_BY_ROLE = {
+  PLAYER: '/book',
+  STAFF: '/staff/planning',
+  EQUIPMENT_MANAGER: '/admin/equipment',
+  ADMIN: '/admin/dashboard',
+};
+
+export function homeOf(user) {
+  return (user && HOME_BY_ROLE[user.role]) ?? '/book';
+}

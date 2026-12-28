@@ -38,6 +38,7 @@ const labels = (...paths) =>
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  localStorage.clear();
 });
 
 describe('Header and navigation (FR-07)', () => {
@@ -113,5 +114,37 @@ describe('Feedback', () => {
 
     rerender(<Feedback />);
     expect(container.innerHTML).toBe('');
+  });
+
+  it('draws the links of the last user seen while the session is read', () => {
+    localStorage.setItem(
+      'padelbook.header',
+      JSON.stringify({ role: 'ADMIN', firstName: 'Club' }),
+    );
+    // The session never answers in this test: only the remembered role shows.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => {})),
+    );
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toBeTruthy();
+    expect(screen.getByText('Club')).toBeTruthy();
+  });
+
+  it('remembers the role of the user once the session is read', async () => {
+    renderAt('/login', 'STAFF');
+
+    await screen.findByRole('button', { name: 'Log out' });
+    expect(JSON.parse(localStorage.getItem('padelbook.header'))).toEqual({
+      role: 'STAFF',
+      firstName: 'Ada',
+    });
   });
 });

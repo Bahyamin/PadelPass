@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import clsx from 'clsx';
+import { Alert, Button, Field, Page } from '../components/ui';
+import s from './Planning.module.css';
 
 const SLOT_MINUTES = 30;
 
@@ -69,14 +72,18 @@ function timelineCells(slots, court) {
 function BookingCell({ booking }) {
   const who = booking.isGuest ? `Guest: ${booking.player}` : booking.player;
   return (
-    <>
-      <Link to={`/staff/bookings/${booking.id}`}>
+    <div className={clsx(s.booking, STATUS_LABELS[booking.status] && s.done)}>
+      <Link to={`/staff/bookings/${booking.id}`} className={s.who}>
         {booking.start}-{booking.end} {who}
       </Link>{' '}
-      ({equipmentLabel(booking.equipment)};{' '}
-      {PAYMENT_LABELS[booking.paymentStatus] ?? booking.paymentStatus}
-      {STATUS_LABELS[booking.status] && `; ${STATUS_LABELS[booking.status]}`})
-    </>
+      <span className={s.meta}>
+        ({equipmentLabel(booking.equipment)};{' '}
+        <span className={s[booking.paymentStatus]}>
+          {PAYMENT_LABELS[booking.paymentStatus] ?? booking.paymentStatus}
+        </span>
+        {STATUS_LABELS[booking.status] && `; ${STATUS_LABELS[booking.status]}`})
+      </span>
+    </div>
   );
 }
 
@@ -109,72 +116,98 @@ export default function Planning() {
   const showDay = (day) => day && setParams({ date: day });
 
   return (
-    <main>
-      <h1>Daily planning</h1>
-      <nav aria-label="Choose a day">
-        <button type="button" onClick={() => showDay(addDays(date, -1))}>
+    <Page title="Daily planning" className={s.page}>
+      <nav aria-label="Choose a day" className={s.days}>
+        <Button
+          variant="secondary"
+          size="small"
+          onClick={() => showDay(addDays(date, -1))}
+        >
           Previous day
-        </button>{' '}
-        <label>
-          Day{' '}
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => showDay(e.target.value)}
-          />
-        </label>{' '}
-        <button type="button" onClick={() => showDay(addDays(date, 1))}>
+        </Button>
+        <Field
+          label="Day"
+          type="date"
+          value={date}
+          onChange={(e) => showDay(e.target.value)}
+          className={s.day}
+        />
+        <Button
+          variant="secondary"
+          size="small"
+          onClick={() => showDay(addDays(date, 1))}
+        >
           Next day
-        </button>{' '}
-        <button type="button" onClick={() => showDay(toDay(new Date()))}>
+        </Button>
+        <Button variant="quiet" onClick={() => showDay(toDay(new Date()))}>
           Today
-        </button>
+        </Button>
       </nav>
 
-      {error && <p role="alert">{error}</p>}
+      {error && <Alert>{error}</Alert>}
+      {!planning && !error && <p className={s.note}>Loading…</p>}
 
       {planning && planning.slots.length === 0 && (
-        <p>The club is closed this day and has no booking.</p>
+        <p className={s.note}>
+          The club is closed this day and has no booking.
+        </p>
       )}
 
       {planning && planning.slots.length > 0 && (
-        <table>
-          <caption>{`Planning of ${dayLabel(planning.date)}`}</caption>
-          <thead>
-            <tr>
-              <th scope="col">Court</th>
-              {planning.slots.map((time) => (
-                <th key={time} scope="col">
-                  {time}
+        <div className={s.scroll}>
+          <table className={s.timeline}>
+            <caption className={s.caption}>
+              {`Planning of ${dayLabel(planning.date)}`}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" className={s.corner}>
+                  Court
                 </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {planning.courts.map((court) => (
-              <tr key={court.id}>
-                <th scope="row">
-                  {court.name}
-                  {!court.isActive && ' (inactive)'}
-                </th>
-                {timelineCells(planning.slots, court).map((cell) =>
-                  cell.booking ? (
-                    <td key={cell.time} colSpan={cell.span}>
-                      <BookingCell booking={cell.booking} />
-                    </td>
-                  ) : (
-                    <td key={cell.time}>{cell.closed ? 'Closed' : ''}</td>
-                  ),
-                )}
+                {planning.slots.map((time) => (
+                  <th
+                    key={time}
+                    scope="col"
+                    className={clsx(s.time, time.endsWith(':30') && s.half)}
+                  >
+                    {time}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {planning.courts.map((court) => (
+                <tr key={court.id}>
+                  <th scope="row" className={s.court}>
+                    {court.name}
+                    {!court.isActive && (
+                      <span className={s.inactive}> (inactive)</span>
+                    )}
+                  </th>
+                  {timelineCells(planning.slots, court).map((cell) =>
+                    cell.booking ? (
+                      <td
+                        key={cell.time}
+                        colSpan={cell.span}
+                        className={s.slot}
+                      >
+                        <BookingCell booking={cell.booking} />
+                      </td>
+                    ) : (
+                      <td
+                        key={cell.time}
+                        className={clsx(s.slot, cell.closed && s.closed)}
+                      >
+                        {cell.closed ? 'Closed' : ''}
+                      </td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-
-      <p>
-        <Link to="/">Home</Link>
-      </p>
-    </main>
+    </Page>
   );
 }

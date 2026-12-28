@@ -5,12 +5,22 @@ export const SERVER_UNREACHABLE = 'Could not reach the server, try again later';
 // format) or SERVER_UNREACHABLE when the server does not answer.
 // options: the options of fetch (method, headers, body); none for a GET.
 export async function callApi(url, options) {
+  const [data, message] = await callApiWithCode(url, options);
+  return [data, message];
+}
+
+// The same, with the error code of the API as a third value
+// ([null, message, code]) for pages that react to a given error, such as
+// SLOT_UNAVAILABLE. The code is null when the server does not answer.
+export async function callApiWithCode(url, options) {
   try {
     const res = options ? await fetch(url, options) : await fetch(url);
     const data = await res.json();
-    return res.ok ? [data, null] : [null, data.error.message];
+    return res.ok
+      ? [data, null, null]
+      : [null, data.error.message, data.error.code];
   } catch {
-    return [null, SERVER_UNREACHABLE];
+    return [null, SERVER_UNREACHABLE, null];
   }
 }
 

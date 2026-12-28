@@ -126,6 +126,10 @@ describe('Staff accounts page', () => {
     fireEvent.change(await screen.findByLabelText('Role of Sam Desk'), {
       target: { value: 'ADMIN' },
     });
+    expect(screen.queryByRole('status')).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Save the role of Sam Desk' }),
+    );
     expect((await screen.findByRole('status')).textContent).toBe(
       'Sam Desk is now administrator.',
     );
@@ -141,6 +145,16 @@ describe('Staff accounts page', () => {
     });
     fireEvent.click(
       screen.getByRole('button', { name: 'Deactivate Sam Desk' }),
+    );
+    expect(second).not.toHaveBeenCalledWith(
+      `${STAFF_URL}/2`,
+      expect.objectContaining({ method: 'PATCH' }),
+    );
+    const question = screen.getByRole('region', {
+      name: 'Deactivate an account',
+    });
+    fireEvent.click(
+      within(question).getByRole('button', { name: 'Deactivate Sam Desk' }),
     );
     expect(
       await screen.findByText('Account of Sam Desk deactivated.'),

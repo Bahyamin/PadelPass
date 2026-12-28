@@ -142,6 +142,10 @@ describe('Equipment inventory page', () => {
     fireEvent.change(section.getByLabelText('Status of RKT-03'), {
       target: { value: 'AVAILABLE' },
     });
+    expect(section.getByText('4 item(s), 3 in stock for rental')).toBeTruthy();
+    fireEvent.click(
+      section.getByRole('button', { name: 'Save the status of RKT-03' }),
+    );
     expect((await screen.findByRole('status')).textContent).toBe(
       'RKT-03 is now available.',
     );
@@ -184,7 +188,9 @@ describe('Equipment inventory page', () => {
     cleanup();
 
     renderApp('/', { ...manager, role: 'STAFF' });
-    expect(await screen.findByText('Hello Max')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Daily planning' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Equipment inventory' })).toBe(
       null,
     );

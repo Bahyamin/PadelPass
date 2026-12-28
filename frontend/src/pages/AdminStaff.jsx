@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext.jsx';
 import StaffRow, {
   STAFF_ROLES,
   fullName,
   roleLabel,
 } from '../components/StaffRow.jsx';
+import {
+  Alert,
+  Button,
+  Field,
+  Page,
+  Question,
+  Section,
+  Table,
+} from '../components/ui';
+import s from './AdminStaff.module.css';
 
 const FIELDS = [
   { name: 'firstName', label: 'First name' },
@@ -49,6 +58,8 @@ export default function AdminStaff() {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  // The account waiting for "Deactivate?".
+  const [toDeactivate, setToDeactivate] = useState(null);
 
   useEffect(() => {
     callApi('/api/admin/staff', 'GET').then(([data, loadError]) => {
@@ -88,7 +99,16 @@ export default function AdminStaff() {
         (a.isActive ? 'reactivated.' : 'deactivated.'),
     );
 
+  // A deactivation is asked first; a reactivation is done at once.
+  function askToggle(account) {
+    if (!account.isActive) return toggleActive(account);
+    setError('');
+    setMessage('');
+    setToDeactivate(account);
+  }
+
   async function change(account, body, success) {
+    setToDeactivate(null);
     const [updated, changeError] = await callApi(
       `/api/admin/staff/${account.id}`,
       'PATCH',
@@ -102,46 +122,61 @@ export default function AdminStaff() {
   }
 
   return (
-    <main>
-      <h1>Staff accounts</h1>
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+    <Page title="Staff accounts" className={s.page}>
+      {error && <Alert>{error}</Alert>}
+      {message && <Alert tone="success">{message}</Alert>}
 
-      {accounts === null ? (
-        <p>Loading…</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Email</th>
-              <th scope="col">Role</th>
-              <th scope="col">Status</th>
-              <th scope="col">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {accounts.map((account) => (
-              <StaffRow
-                key={account.id}
-                account={account}
-                isOwn={account.id === user.id}
-                onChangeRole={changeRole}
-                onToggleActive={toggleActive}
-              />
-            ))}
-          </tbody>
-        </table>
-      )}
+      {accounts === null && <p className={s.note}>Loading…</p>}
+      {/* The new account form waits with the list: shown first, it would
+          drop below the accounts as they arrive on a phone. */}
+      {accounts !== null && (
+        <div className={s.layout}>
+          {
+            <div className={s.list}>
+              <Table stacked>
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {accounts.map((account) => (
+                    <StaffRow
+                      key={account.id}
+                      account={account}
+                      isOwn={account.id === user.id}
+                      onChangeRole={changeRole}
+                      onToggleActive={askToggle}
+                    />
+                  ))}
+                </tbody>
+              </Table>
+              {toDeactivate && (
+                <Question
+                  label="Deactivate an account"
+                  confirm={`Deactivate ${fullName(toDeactivate)}`}
+                  cancel="Keep the account"
+                  onConfirm={() => toggleActive(toDeactivate)}
+                  onCancel={() => setToDeactivate(null)}
+                >
+                  {`Deactivate the account of ${fullName(toDeactivate)}? ` +
+                    'They are logged out and can no longer log in. You can ' +
+                    'reactivate the account later.'}
+                </Question>
+              )}
+            </div>
+          }
 
-      <section aria-label="New staff account">
-        <h2>New staff account</h2>
-        <form onSubmit={handleCreate} noValidate>
-          {FIELDS.map((field) => (
-            <p key={field.name}>
-              <label>
-                {field.label}{' '}
-                <input
+          <Section title="New staff account" className={s.side}>
+            <form onSubmit={handleCreate} noValidate className={s.form}>
+              {FIELDS.map((field) => (
+                <Field
+                  key={field.name}
+                  label={field.label}
                   type={field.type ?? 'text'}
                   value={form[field.name]}
                   onChange={(e) =>
@@ -150,13 +185,10 @@ export default function AdminStaff() {
                   autoComplete="off"
                   required
                 />
-              </label>
-            </p>
-          ))}
-          <p>
-            <label>
-              Role{' '}
-              <select
+              ))}
+              <Field
+                as="select"
+                label="Role"
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
               >
@@ -165,16 +197,14 @@ export default function AdminStaff() {
                     {r.label}
                   </option>
                 ))}
-              </select>
-            </label>
-          </p>
-          <button type="submit">Create the account</button>
-        </form>
-      </section>
-
-      <p>
-        <Link to="/">Back to the home page</Link>
-      </p>
-    </main>
+              </Field>
+              <Button type="submit" className={s.submit}>
+                Create the account
+              </Button>
+            </form>
+          </Section>
+        </div>
+      )}
+    </Page>
   );
 }

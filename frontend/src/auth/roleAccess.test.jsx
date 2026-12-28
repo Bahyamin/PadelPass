@@ -49,15 +49,18 @@ describe('pages by role (FR-07, AC-03)', () => {
   it('sends a player who types /admin/settings to the home page', async () => {
     renderApp('/admin/settings', player);
 
-    expect(await screen.findByText('Hello Ada')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'PadelPassTeam' })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Court availability' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Club settings' })).toBe(null);
   });
 
   it('also sends a staff member who is not an administrator to the home page', async () => {
     renderApp('/admin/settings', staff);
 
-    expect(await screen.findByText('Hello Ada')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Daily planning' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Club settings' })).toBe(null);
   });
 
@@ -65,7 +68,9 @@ describe('pages by role (FR-07, AC-03)', () => {
     const equipmentManager = { ...ada, role: 'EQUIPMENT_MANAGER' };
     renderApp('/admin/settings', equipmentManager);
 
-    expect(await screen.findByText('Hello Ada')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Equipment inventory' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Club settings' })).toBe(null);
   });
 
@@ -99,7 +104,9 @@ describe('menu of the home page by role', () => {
   it('shows a player their pages, without the admin ones', async () => {
     renderApp('/', player);
 
-    expect(await screen.findByText('Hello Ada')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Court availability' }),
+    ).toBeTruthy();
     expect(link('My bookings')).toBeTruthy();
     expect(link('My profile')).toBeTruthy();
     expect(link('Club settings')).toBe(null);
@@ -108,7 +115,9 @@ describe('menu of the home page by role', () => {
   it('adds the club settings for an administrator', async () => {
     renderApp('/', admin);
 
-    expect(await screen.findByText('Hello Ada')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Dashboard' }),
+    ).toBeTruthy();
     expect(link('Club settings')).toBeTruthy();
   });
 });

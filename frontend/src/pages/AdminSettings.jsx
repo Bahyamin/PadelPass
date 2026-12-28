@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Feedback from '../components/Feedback.jsx';
+import {
+  Alert,
+  Button,
+  Field,
+  Page,
+  Question,
+  Section,
+  Table,
+} from '../components/ui';
+import s from './AdminSettings.module.css';
 
 const DAY_NAMES = [
   'Sunday',
@@ -46,16 +56,13 @@ async function callApi(url, method = 'GET', body) {
   }
 }
 
-function OpeningHours() {
-  const [days, setDays] = useState(null);
-  const [feedback, setFeedback] = useState({});
+// Each part gets its first data from the page (`initial`, as [data, error]
+// from callApi), so the page appears once, in its final layout.
+const firstFeedback = ([, error]) => (error ? { error } : {});
 
-  useEffect(() => {
-    callApi('/api/admin/opening-hours').then(([data, error]) => {
-      setDays(data);
-      setFeedback({ error });
-    });
-  }, []);
+function OpeningHours({ initial }) {
+  const [days, setDays] = useState(initial[0]);
+  const [feedback, setFeedback] = useState(firstFeedback(initial));
 
   const update = (dayOfWeek, field, value) =>
     setDays(
@@ -76,11 +83,10 @@ function OpeningHours() {
   }
 
   return (
-    <section aria-labelledby="hours-title">
-      <h2 id="hours-title">Opening hours</h2>
+    <Section title="Opening hours">
       {days && (
-        <form onSubmit={handleSubmit}>
-          <table>
+        <form onSubmit={handleSubmit} className={s.form}>
+          <Table>
             <thead>
               <tr>
                 <th scope="col">Day</th>
@@ -94,11 +100,15 @@ function OpeningHours() {
                 const day = days.find((d) => d.dayOfWeek === dayOfWeek);
                 const name = DAY_NAMES[dayOfWeek];
                 return (
-                  <tr key={dayOfWeek}>
+                  <tr
+                    key={dayOfWeek}
+                    className={day.closed ? s.closed : undefined}
+                  >
                     <th scope="row">{name}</th>
                     <td>
                       <input
                         type="checkbox"
+                        className={s.check}
                         aria-label={`${name} closed`}
                         checked={day.closed}
                         onChange={(e) =>
@@ -110,6 +120,7 @@ function OpeningHours() {
                       <input
                         type="time"
                         step="1800"
+                        className={s.time}
                         aria-label={`${name} opens`}
                         value={day.openTime ?? ''}
                         disabled={day.closed}
@@ -123,6 +134,7 @@ function OpeningHours() {
                       <input
                         type="time"
                         step="1800"
+                        className={s.time}
                         aria-label={`${name} closes`}
                         value={day.closeTime ?? ''}
                         disabled={day.closed}
@@ -136,33 +148,34 @@ function OpeningHours() {
                 );
               })}
             </tbody>
-          </table>
-          <button type="submit">Save the opening hours</button>
+          </Table>
+          <Feedback {...feedback} />
+          <Button type="submit" variant="secondary" className={s.start}>
+            Save the opening hours
+          </Button>
         </form>
       )}
-      <Feedback {...feedback} />
-    </section>
+      {!days && <Feedback {...feedback} />}
+    </Section>
   );
 }
 
-function PricingRules() {
-  const [rules, setRules] = useState([]);
+// "Monday 08:00-17:00", to name a rule in a button or a question.
+const ruleName = (rule) =>
+  `${DAY_NAMES[rule.dayOfWeek]} ${rule.startTime}-${rule.endTime}`;
+
+function PricingRules({ initial }) {
+  const [rules, setRules] = useState(initial[0] ?? []);
   const [form, setForm] = useState(EMPTY_RULE);
   const [editingId, setEditingId] = useState(null);
-  const [feedback, setFeedback] = useState({});
+  const [feedback, setFeedback] = useState(firstFeedback(initial));
+  const [toDelete, setToDelete] = useState(null);
 
   async function reload() {
     const [data, error] = await callApi('/api/admin/pricing-rules');
     if (data) setRules(data);
     if (error) setFeedback({ error });
   }
-
-  useEffect(() => {
-    callApi('/api/admin/pricing-rules').then(([data, error]) => {
-      if (data) setRules(data);
-      if (error) setFeedback({ error });
-    });
-  }, []);
 
   const field = (name) => ({
     value: form[name],
@@ -199,6 +212,7 @@ function PricingRules() {
   }
 
   async function handleDelete(rule) {
+    setToDelete(null);
     const [, error] = await callApi(
       `/api/admin/pricing-rules/${rule.id}`,
       'DELETE',
@@ -208,15 +222,16 @@ function PricingRules() {
   }
 
   return (
-    <section aria-labelledby="rules-title">
-      <h2 id="rules-title">Pricing rules</h2>
-      <table>
+    <Section title="Pricing rules">
+      <Table>
         <thead>
           <tr>
             <th scope="col">Day</th>
             <th scope="col">From</th>
             <th scope="col">To</th>
-            <th scope="col">Price per hour</th>
+            <th scope="col" data-align="end">
+              Price per hour
+            </th>
             <th scope="col">Label</th>
             <th scope="col">Actions</th>
           </tr>
@@ -224,80 +239,111 @@ function PricingRules() {
         <tbody>
           {rules.map((rule) => (
             <tr key={rule.id}>
-              <td>{DAY_NAMES[rule.dayOfWeek]}</td>
+              <td className={s.day}>{DAY_NAMES[rule.dayOfWeek]}</td>
               <td>{rule.startTime}</td>
               <td>{rule.endTime}</td>
-              <td>{rule.pricePerHour} EUR</td>
+              <td data-align="end" className={s.price}>
+                {rule.pricePerHour} EUR
+              </td>
               <td>{rule.label}</td>
               <td>
-                <button type="button" onClick={() => startEditing(rule)}>
-                  Edit
-                </button>{' '}
-                <button type="button" onClick={() => handleDelete(rule)}>
-                  Delete
-                </button>
+                <div className={s.actions}>
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    aria-label={`Edit the rule ${ruleName(rule)}`}
+                    onClick={() => startEditing(rule)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    variant="quiet"
+                    aria-label={`Delete the rule ${ruleName(rule)}`}
+                    onClick={() => {
+                      setFeedback({});
+                      setToDelete(rule);
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
               </td>
             </tr>
           ))}
         </tbody>
-      </table>
+      </Table>
 
-      <form onSubmit={handleSubmit} aria-label="Pricing rule">
-        <h3>{editingId ? 'Edit the rule' : 'Add a rule'}</h3>
-        <label>
-          Day{' '}
-          <select {...field('dayOfWeek')}>
-            {WEEK_ORDER.map((d) => (
-              <option key={d} value={d}>
-                {DAY_NAMES[d]}
-              </option>
-            ))}
-          </select>
-        </label>{' '}
-        <label>
-          From{' '}
-          <input type="time" step="1800" required {...field('startTime')} />
-        </label>{' '}
-        <label>
-          To <input type="time" step="1800" required {...field('endTime')} />
-        </label>{' '}
-        <label>
-          Price per hour (EUR){' '}
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            required
-            {...field('pricePerHour')}
-          />
-        </label>{' '}
-        <label>
-          Label <input type="text" required {...field('label')} />
-        </label>{' '}
-        <button type="submit">
-          {editingId ? 'Save the rule' : 'Add the rule'}
-        </button>
-        {editingId && (
-          <button type="button" onClick={cancelEditing}>
-            Cancel
-          </button>
-        )}
+      {toDelete && (
+        <Question
+          label="Delete a pricing rule"
+          confirm="Yes, delete the rule"
+          cancel="Keep the rule"
+          onConfirm={() => handleDelete(toDelete)}
+          onCancel={() => setToDelete(null)}
+        >
+          {`Delete the rule ${ruleName(toDelete)} ` +
+            `(${toDelete.pricePerHour} EUR per hour)? Bookings already made ` +
+            'keep their price.'}
+        </Question>
+      )}
+
+      <form
+        onSubmit={handleSubmit}
+        aria-label="Pricing rule"
+        className={s.ruleForm}
+      >
+        <h3 className={s.formTitle}>
+          {editingId ? 'Edit the rule' : 'Add a rule'}
+        </h3>
+        <Field as="select" label="Day" {...field('dayOfWeek')}>
+          {WEEK_ORDER.map((d) => (
+            <option key={d} value={d}>
+              {DAY_NAMES[d]}
+            </option>
+          ))}
+        </Field>
+        <Field
+          label="From"
+          type="time"
+          step="1800"
+          required
+          {...field('startTime')}
+        />
+        <Field
+          label="To"
+          type="time"
+          step="1800"
+          required
+          {...field('endTime')}
+        />
+        <Field
+          label="Price per hour (EUR)"
+          type="number"
+          min="0"
+          step="0.01"
+          required
+          {...field('pricePerHour')}
+        />
+        <Field label="Label" type="text" required {...field('label')} />
+        <div className={s.formActions}>
+          <Button type="submit" variant="secondary">
+            {editingId ? 'Save the rule' : 'Add the rule'}
+          </Button>
+          {editingId && (
+            <Button variant="quiet" onClick={cancelEditing}>
+              Cancel
+            </Button>
+          )}
+        </div>
       </form>
       <Feedback {...feedback} />
-    </section>
+    </Section>
   );
 }
 
-function BookingSettings() {
-  const [settings, setSettings] = useState(null);
-  const [feedback, setFeedback] = useState({});
-
-  useEffect(() => {
-    callApi('/api/admin/settings').then(([data, error]) => {
-      setSettings(data);
-      setFeedback({ error });
-    });
-  }, []);
+function BookingSettings({ initial }) {
+  const [settings, setSettings] = useState(initial[0]);
+  const [feedback, setFeedback] = useState(firstFeedback(initial));
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -310,32 +356,32 @@ function BookingSettings() {
   }
 
   return (
-    <section aria-labelledby="settings-title">
-      <h2 id="settings-title">Booking parameters</h2>
+    <Section title="Booking parameters">
       {settings && (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className={s.form}>
           {Object.entries(SETTING_LABELS).map(([name, label]) => (
-            <p key={name}>
-              <label>
-                {label}{' '}
-                <input
-                  type="number"
-                  min="0"
-                  step="1"
-                  required
-                  value={settings[name]}
-                  onChange={(e) =>
-                    setSettings({ ...settings, [name]: e.target.value })
-                  }
-                />
-              </label>
-            </p>
+            <Field
+              key={name}
+              label={label}
+              type="number"
+              min="0"
+              step="1"
+              required
+              value={settings[name]}
+              onChange={(e) =>
+                setSettings({ ...settings, [name]: e.target.value })
+              }
+              className={s.number}
+            />
           ))}
-          <button type="submit">Save the parameters</button>
+          <Feedback {...feedback} />
+          <Button type="submit" variant="secondary" className={s.start}>
+            Save the parameters
+          </Button>
         </form>
       )}
-      <Feedback {...feedback} />
-    </section>
+      {!settings && <Feedback {...feedback} />}
+    </Section>
   );
 }
 
@@ -343,23 +389,45 @@ function BookingSettings() {
 // pricing rules and booking parameters. The API checks the role again.
 export default function AdminSettings() {
   const { user } = useAuth();
+  const isAdmin = user.role === 'ADMIN';
+  // The three parts load together: shown one by one, each would push the
+  // parts under it down as it arrives.
+  const [loaded, setLoaded] = useState(null);
 
-  if (user.role !== 'ADMIN') {
+  useEffect(() => {
+    if (!isAdmin) return;
+    Promise.all([
+      callApi('/api/admin/opening-hours'),
+      callApi('/api/admin/pricing-rules'),
+      callApi('/api/admin/settings'),
+    ]).then(([hours, rules, settings]) =>
+      setLoaded({ hours, rules, settings }),
+    );
+  }, [isAdmin]);
+
+  if (!isAdmin) {
     return (
-      <main>
-        <h1>Club settings</h1>
-        <p role="alert">This page is for administrators only.</p>
-      </main>
+      <Page title="Club settings">
+        <Alert>This page is for administrators only.</Alert>
+      </Page>
     );
   }
 
   return (
-    <main>
-      <h1>Club settings</h1>
-      <p>Existing bookings keep the price they were booked at.</p>
-      <OpeningHours />
-      <PricingRules />
-      <BookingSettings />
-    </main>
+    <Page title="Club settings" className={s.page}>
+      <p className={s.intro}>
+        Existing bookings keep the price they were booked at.
+      </p>
+      {!loaded && <p className={s.note}>Loading…</p>}
+      {loaded && (
+        <>
+          <div className={s.top}>
+            <OpeningHours initial={loaded.hours} />
+            <BookingSettings initial={loaded.settings} />
+          </div>
+          <PricingRules initial={loaded.rules} />
+        </>
+      )}
+    </Page>
   );
 }

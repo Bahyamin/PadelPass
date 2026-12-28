@@ -1,0 +1,23 @@
+.band {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 var(--s-6);
+  background: var(--brick);
+  color: var(--on-brick);
+}
+
+.title {
+  font-stretch: var(--condensed);
+  font-size: var(--fs-md);
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .band {
+    padding: 0 var(--s-4);
+  }
+}

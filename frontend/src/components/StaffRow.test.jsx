@@ -65,6 +65,10 @@ describe('StaffRow', () => {
     fireEvent.change(screen.getByLabelText('Role of Sam Desk'), {
       target: { value: 'ADMIN' },
     });
+    expect(onChangeRole).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Save the role of Sam Desk' }),
+    );
     fireEvent.click(
       screen.getByRole('button', { name: 'Deactivate Sam Desk' }),
     );

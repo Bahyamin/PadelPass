@@ -1,0 +1,52 @@
+.page {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.intro {
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: var(--fs-md);
+}
+
+/* The slot to look at, in one row: day, time, duration, then the button. */
+.filters {
+  display: grid;
+  grid-template-columns:
+    minmax(10rem, 1.2fr) minmax(9rem, 1fr) minmax(9rem, 1fr)
+    auto;
+  align-items: end;
+  gap: var(--s-4);
+  padding-bottom: var(--s-6);
+  border-bottom: 1px solid var(--rule);
+}
+
+.list {
+  max-width: 44rem;
+}
+
+.stock {
+  font-weight: 650;
+}
+
+.none {
+  color: var(--ink-3);
+}
+
+.waiting {
+  color: var(--ink-3);
+}
+
+@media (max-width: 760px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .filters > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .filters > button {
+    justify-self: start;
+  }
+}

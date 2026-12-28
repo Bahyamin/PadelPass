@@ -2,6 +2,11 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { sendJson } from '../api/client.js';
 import useApi from '../hooks/useApi.js';
+import clsx from 'clsx';
+import { Alert, Button, Page, Section } from '../components/ui';
+import s from './PickUpEquipment.module.css';
+
+const TITLE = 'Equipment pick-up';
 
 const STATUS_LABELS = {
   RENTED: 'rented',
@@ -24,6 +29,8 @@ export default function PickUpEquipment() {
   const [chosen, setChosen] = useState([]);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  // While the pick-up is sent, the button waits: no item handed out twice.
+  const [sending, setSending] = useState(false);
 
   const toggle = (code) => (event) => {
     setChosen(
@@ -37,7 +44,10 @@ export default function PickUpEquipment() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (sending) return;
+    setSending(true);
     const [result, saveError] = await sendJson(url, { codes: chosen });
+    setSending(false);
     setError(saveError ?? '');
     if (!result) return;
     const time = clock(result.handedOut.at(-1).pickedUpAt);
@@ -47,86 +57,101 @@ export default function PickUpEquipment() {
   }
 
   const back = (
-    <p>
-      <Link to={`/staff/bookings/${id}`}>Back to the booking</Link>
-    </p>
+    <Link to={`/staff/bookings/${id}`} className={s.back}>
+      Back to the booking
+    </Link>
   );
 
   if (!data) {
     return (
-      <main>
-        <h1>Equipment pick-up</h1>
-        {loadError ? <p role="alert">{loadError}</p> : <p>Loading…</p>}
+      <Page title={TITLE} width="medium" className={s.page}>
+        {loadError ? (
+          <Alert>{loadError}</Alert>
+        ) : (
+          <p className={s.note}>Loading…</p>
+        )}
         {back}
-      </main>
+      </Page>
     );
   }
 
   const { booking } = data;
 
   return (
-    <main>
-      <h1>Equipment pick-up</h1>
-      <p>
+    <Page title={TITLE} width="medium" className={s.page}>
+      <p className={s.slot}>
         {`${booking.courtName}, ${booking.date}, ${booking.start} to ` +
           `${booking.end}: ${booking.player}`}
       </p>
       {data.types.length === 0 ? (
-        <p>No equipment is reserved for this booking.</p>
+        <p className={s.note}>No equipment is reserved for this booking.</p>
       ) : (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className={s.form}>
           {data.types.map((type) => {
             const ticked = type.items.filter((i) =>
               chosen.includes(i.code),
             ).length;
             return (
-              <fieldset key={type.typeId}>
-                <legend>
+              <fieldset key={type.typeId} className={s.type}>
+                <legend className={s.legend}>
                   {`${type.name}: ${type.reserved} reserved, ` +
                     `${type.handedOut} handed out`}
                 </legend>
-                {type.items.map((item) => {
-                  const isChosen = chosen.includes(item.code);
-                  const available = item.status === 'AVAILABLE';
-                  // Once enough items of the type are ticked, the others wait.
-                  const full = !isChosen && ticked >= type.remaining;
-                  return (
-                    <label key={item.id}>
-                      <input
-                        type="checkbox"
-                        checked={isChosen}
-                        disabled={!available || full}
-                        onChange={toggle(item.code)}
-                      />{' '}
-                      {available
-                        ? item.code
-                        : `${item.code} (${STATUS_LABELS[item.status] ?? item.status})`}{' '}
-                    </label>
-                  );
-                })}
+                <div className={s.items}>
+                  {type.items.map((item) => {
+                    const isChosen = chosen.includes(item.code);
+                    const available = item.status === 'AVAILABLE';
+                    // Once enough items of the type are ticked, the others wait.
+                    const full = !isChosen && ticked >= type.remaining;
+                    return (
+                      <label
+                        key={item.id}
+                        className={clsx(
+                          s.item,
+                          isChosen && s.on,
+                          !available && s.away,
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          className="visually-hidden"
+                          checked={isChosen}
+                          disabled={!available || full}
+                          onChange={toggle(item.code)}
+                        />{' '}
+                        {available
+                          ? item.code
+                          : `${item.code} (${STATUS_LABELS[item.status] ?? item.status})`}{' '}
+                      </label>
+                    );
+                  })}
+                </div>
               </fieldset>
             );
           })}
-          <button type="submit" disabled={chosen.length === 0}>
+          {error && <Alert>{error}</Alert>}
+          {message && <Alert tone="success">{message}</Alert>}
+          <Button
+            type="submit"
+            disabled={chosen.length === 0 || sending}
+            className={s.submit}
+          >
             Record the pick-up
-          </button>
+          </Button>
         </form>
       )}
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
       {data.handedOut.length > 0 && (
-        <section aria-label="Items handed out">
-          <h2>Items handed out</h2>
-          <ul>
+        <Section title="Items handed out">
+          <ul className={s.list}>
             {data.handedOut.map((rental) => (
               <li key={rental.id}>
                 {`${rental.code} (${rental.typeName}), at ${clock(rental.pickedUpAt)}`}
               </li>
             ))}
           </ul>
-        </section>
+        </Section>
       )}
       {back}
-    </main>
+    </Page>
   );
 }

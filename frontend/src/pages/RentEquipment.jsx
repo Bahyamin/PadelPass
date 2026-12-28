@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Alert, Button, Field, Page, Table } from '../components/ui';
+import s from './RentEquipment.module.css';
 
 const DURATIONS = [60, 90];
 
@@ -61,73 +63,87 @@ export default function RentEquipment() {
   }
 
   return (
-    <main>
-      <h1>Equipment for rent</h1>
-      <form onSubmit={handleSubmit}>
-        <p>
-          <label>
-            Day{' '}
-            <input
-              type="date"
-              value={date}
-              onChange={change(setDate)}
-              required
-            />
-          </label>
-        </p>
-        <p>
-          <label>
-            Start time{' '}
-            <select value={start} onChange={change(setStart)} required>
-              <option value="">Choose a time</option>
-              {times.map((time) => (
-                <option key={time} value={time}>
-                  {time}
-                </option>
-              ))}
-            </select>
-          </label>
-        </p>
-        <p>
-          <label>
-            Duration{' '}
-            <select value={duration} onChange={change(setDuration)}>
-              {DURATIONS.map((minutes) => (
-                <option key={minutes} value={minutes}>
-                  {minutes} minutes
-                </option>
-              ))}
-            </select>
-          </label>
-        </p>
-        <button type="submit">Show the equipment</button>
+    <Page title="Equipment for rent" width="medium" className={s.page}>
+      <p className={s.intro}>
+        Prices and stock for one slot. You add equipment when you book a court.
+      </p>
+      <form onSubmit={handleSubmit} className={s.filters}>
+        <Field
+          label="Day"
+          type="date"
+          value={date}
+          onChange={change(setDate)}
+          required
+        />
+        <Field
+          as="select"
+          label="Start time"
+          value={start}
+          onChange={change(setStart)}
+          required
+        >
+          <option value="">Choose a time</option>
+          {times.map((time) => (
+            <option key={time} value={time}>
+              {time}
+            </option>
+          ))}
+        </Field>
+        <Field
+          as="select"
+          label="Duration"
+          value={duration}
+          onChange={change(setDuration)}
+        >
+          {DURATIONS.map((minutes) => (
+            <option key={minutes} value={minutes}>
+              {minutes} minutes
+            </option>
+          ))}
+        </Field>
+        <Button type="submit">Show the equipment</Button>
       </form>
 
-      {error && <p role="alert">{error}</p>}
+      {error && <Alert>{error}</Alert>}
 
-      {result && (
-        <table>
-          <caption>
-            Equipment from {result.start} to {result.end}
-          </caption>
+      {result ? (
+        <Table
+          caption={`Equipment from ${result.start} to ${result.end}`}
+          className={s.list}
+        >
           <thead>
             <tr>
               <th scope="col">Equipment</th>
-              <th scope="col">Price per booking</th>
-              <th scope="col">Available</th>
+              <th scope="col" data-align="end">
+                Price per booking
+              </th>
+              <th scope="col" data-align="end">
+                Available
+              </th>
             </tr>
           </thead>
           <tbody>
             {result.equipment.map((item) => (
               <tr key={item.id}>
                 <th scope="row">{item.name}</th>
-                <td>{item.rentalPrice} EUR</td>
-                <td>{item.available > 0 ? item.available : 'None left'}</td>
+                <td data-align="end">{item.rentalPrice} EUR</td>
+                <td
+                  data-align="end"
+                  className={item.available > 0 ? s.stock : s.none}
+                >
+                  {item.available > 0 ? item.available : 'None left'}
+                </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
+      ) : (
+        !error && (
+          <p className={s.waiting}>
+            Choose a start time to see the prices and what is left.
+          </p>
+        )
       )}
-    </main>
+    </Page>
   );
 }

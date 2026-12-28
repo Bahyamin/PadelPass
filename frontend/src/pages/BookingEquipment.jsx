@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { Alert, Button, Page, Section, Stepper } from '../components/ui';
+import s from './BookingEquipment.module.css';
 
 const toCents = (price) => Math.round(Number(price) * 100);
 const euros = (cents) => (cents / 100).toFixed(2);
@@ -7,6 +9,8 @@ const euros = (cents) => (cents / 100).toFixed(2);
 // The quantity of each type reserved by the booking: { [typeId]: quantity }.
 const quantitiesOf = (result) =>
   Object.fromEntries(result.equipment.map((t) => [t.typeId, t.quantity]));
+
+const TITLE = 'Equipment of my booking';
 
 // "2026-11-25T16:00" -> "2026-11-25 16:00"
 const showTime = (local) => local.replace('T', ' ');
@@ -64,15 +68,18 @@ export default function BookingEquipment() {
     setMessage(`Equipment saved. New total price: ${saved.totalPrice} EUR`);
   }
 
+  const back = (
+    <Link to="/my-bookings" className={s.back}>
+      Back to my bookings
+    </Link>
+  );
+
   if (!data) {
     return (
-      <main>
-        <h1>Equipment of my booking</h1>
-        {error ? <p role="alert">{error}</p> : <p>Loading…</p>}
-        <p>
-          <Link to="/my-bookings">Back to my bookings</Link>
-        </p>
-      </main>
+      <Page title={TITLE} width="medium" className={s.page}>
+        {error ? <Alert>{error}</Alert> : <p className={s.text}>Loading…</p>}
+        {back}
+      </Page>
     );
   }
 
@@ -86,66 +93,62 @@ export default function BookingEquipment() {
     toCents(booking.courtPrice) + equipmentCents + toCents(booking.feesTotal);
 
   return (
-    <main>
-      <h1>Equipment of my booking</h1>
-      <p>
-        {booking.courtName}, {booking.date}, {booking.start} to {booking.end}
-      </p>
-      <p>
-        {data.canChange
-          ? `You can change the equipment until ${showTime(data.changeDeadline)}.`
-          : `The equipment could be changed until ${showTime(data.changeDeadline)}.`}
-      </p>
-      {/* noValidate: the API checks the stock and gives its own message. */}
-      <form onSubmit={handleSubmit} noValidate>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Equipment</th>
-              <th scope="col">Price</th>
-              <th scope="col">Available</th>
-              <th scope="col">Quantity</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.equipment.map((type) => (
-              <tr key={type.typeId}>
-                <td>{type.name}</td>
-                <td>{type.unitPrice} EUR</td>
-                <td>{type.available}</td>
-                <td>
-                  <input
-                    type="number"
-                    min="0"
-                    max={type.available}
-                    aria-label={`${type.name} quantity`}
-                    value={quantities[type.typeId] ?? 0}
-                    disabled={!data.canChange}
-                    onChange={(e) => {
-                      setQuantities({
-                        ...quantities,
-                        [type.typeId]: Number(e.target.value),
-                      });
-                      setMessage('');
-                    }}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p>Court: {booking.courtPrice} EUR</p>
-        <p>Equipment: {euros(equipmentCents)} EUR</p>
-        <p>
-          Total price: <strong>{euros(totalCents)} EUR</strong>
+    <Page title={TITLE} width="medium" className={s.page}>
+      <div className={s.head}>
+        <h2 className={s.slot}>
+          {booking.courtName}, {booking.date}, {booking.start} to {booking.end}
+        </h2>
+        <p className={s.text}>
+          {data.canChange
+            ? `You can change the equipment until ${showTime(data.changeDeadline)}.`
+            : `The equipment could be changed until ${showTime(data.changeDeadline)}.`}
         </p>
-        {data.canChange && <button type="submit">Save the equipment</button>}
+      </div>
+      {/* noValidate: the API checks the stock and gives its own message. */}
+      <form onSubmit={handleSubmit} noValidate className={s.layout}>
+        <Section title="Rented equipment">
+          <ul className={s.items}>
+            {data.equipment.map((type) => (
+              <li key={type.typeId} className={s.item}>
+                <span className={s.name}>
+                  {type.name}
+                  <span className={s.meta}>
+                    {type.unitPrice} EUR ·{' '}
+                    {type.available > 0
+                      ? `${type.available} available`
+                      : 'none available'}
+                  </span>
+                </span>
+                <Stepper
+                  name={type.name}
+                  value={quantities[type.typeId] ?? 0}
+                  max={type.available}
+                  disabled={!data.canChange}
+                  onChange={(quantity) => {
+                    setQuantities({ ...quantities, [type.typeId]: quantity });
+                    setMessage('');
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </Section>
+        <Section title="Price">
+          <div className={s.bill}>
+            <p className={s.line}>Court: {booking.courtPrice} EUR</p>
+            <p className={s.line}>Equipment: {euros(equipmentCents)} EUR</p>
+            <p className={s.total}>
+              Total price: <strong>{euros(totalCents)} EUR</strong>
+            </p>
+            {error && <Alert>{error}</Alert>}
+            {message && <Alert tone="success">{message}</Alert>}
+            {data.canChange && (
+              <Button type="submit">Save the equipment</Button>
+            )}
+          </div>
+        </Section>
       </form>
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
-      <p>
-        <Link to="/my-bookings">Back to my bookings</Link>
-      </p>
-    </main>
+      {back}
+    </Page>
   );
 }

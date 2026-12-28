@@ -121,6 +121,14 @@ describe('Courts and closures page', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Deactivate Court 1' }),
     );
+    const question = screen.getByRole('region', { name: 'Deactivate a court' });
+    expect(document.activeElement).toBe(question);
+    expect(fetchMock.mock.calls.some(([, o]) => o?.method === 'PATCH')).toBe(
+      false,
+    );
+    fireEvent.click(
+      within(question).getByRole('button', { name: 'Deactivate Court 1' }),
+    );
 
     expect((await screen.findByRole('alert')).textContent).toBe(
       'This court still has 2 upcoming booking(s).',
@@ -167,6 +175,15 @@ describe('Courts and closures page', () => {
       target: { value: 'Resurfacing' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Close the court' }));
+    const question = screen.getByRole('region', {
+      name: 'Confirm the closure',
+    });
+    expect(question.textContent).toContain(
+      'Close Court 1 from 2026-12-01 08:00 to 2026-12-01 12:00?',
+    );
+    fireEvent.click(
+      within(question).getByRole('button', { name: 'Yes, close the court' }),
+    );
 
     const result = await screen.findByRole('region', {
       name: 'Closure saved',
@@ -185,5 +202,37 @@ describe('Courts and closures page', () => {
         reason: 'Resurfacing',
       },
     });
+  });
+
+  it('sends no closure while the question is not answered', async () => {
+    const fetchMock = courtsApi();
+    renderPage();
+    await screen.findByRole('cell', { name: 'Court 1' });
+
+    const form = screen.getByRole('form', { name: 'Closure' });
+    fireEvent.change(within(form).getByLabelText('Court'), {
+      target: { value: '1' },
+    });
+    fireEvent.change(within(form).getByLabelText('From'), {
+      target: { value: '2026-12-01T08:00' },
+    });
+    fireEvent.change(within(form).getByLabelText('To'), {
+      target: { value: '2026-12-01T12:00' },
+    });
+    fireEvent.change(within(form).getByLabelText('Reason'), {
+      target: { value: 'Resurfacing' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Close the court' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Go back' }));
+
+    expect(
+      screen.queryByRole('region', { name: 'Confirm the closure' }),
+    ).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Close the court' }),
+    ).toBeTruthy();
+    expect(fetchMock.mock.calls.some(([, o]) => o?.method === 'POST')).toBe(
+      false,
+    );
   });
 });

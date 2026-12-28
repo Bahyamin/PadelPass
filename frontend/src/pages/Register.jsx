@@ -1,5 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { Alert, Button, Checkbox, Field } from '../components/ui';
+import AuthPage, { AuthForm } from './auth/AuthPage.jsx';
+import s from './auth/AuthPage.module.css';
+
+const TITLE = 'Create an account';
 
 const EMPTY_FORM = {
   firstName: '',
@@ -44,99 +49,61 @@ export default function Register() {
 
   if (created) {
     return (
-      <main>
-        <h1>Create an account</h1>
-        <p role="status">Account created, check your email to verify it</p>
-        <p>
-          <Link to="/login">Go to the login page</Link>
-        </p>
-      </main>
+      <AuthPage title={TITLE}>
+        <Alert tone="success">
+          Account created, check your email to verify it
+        </Alert>
+        <Button to="/login" className={s.start}>
+          Go to the login page
+        </Button>
+      </AuthPage>
     );
   }
 
+  // A text field of the form, filled from and written to `form`.
+  const text = (name, label, props) => (
+    <Field
+      label={label}
+      name={name}
+      value={form[name]}
+      onChange={handleChange}
+      required
+      {...props}
+    />
+  );
+
   return (
-    <main>
-      <h1>Create an account</h1>
-      <form onSubmit={handleSubmit}>
+    <AuthPage
+      title={TITLE}
+      wide
+      links={
         <p>
-          <label>
-            First name{' '}
-            <input
-              name="firstName"
-              value={form.firstName}
-              onChange={handleChange}
-              autoComplete="given-name"
-              required
-            />
-          </label>
+          Already have an account? <Link to="/login">Log in</Link>
         </p>
-        <p>
-          <label>
-            Last name{' '}
-            <input
-              name="lastName"
-              value={form.lastName}
-              onChange={handleChange}
-              autoComplete="family-name"
-              required
-            />
-          </label>
-        </p>
-        <p>
-          <label>
-            Email{' '}
-            <input
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              autoComplete="email"
-              required
-            />
-          </label>
-        </p>
-        <p>
-          <label>
-            Password{' '}
-            <input
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={handleChange}
-              autoComplete="new-password"
-              required
-            />
-          </label>{' '}
-          <small>At least 8 characters, with a letter and a digit</small>
-        </p>
-        <p>
-          <label>
-            Phone{' '}
-            <input
-              name="phone"
-              type="tel"
-              value={form.phone}
-              onChange={handleChange}
-              autoComplete="tel"
-              required
-            />
-          </label>
-        </p>
-        <p>
-          <label>
-            <input
-              name="acceptedTerms"
-              type="checkbox"
-              checked={form.acceptedTerms}
-              onChange={handleChange}
-              required
-            />{' '}
-            I accept the terms and the privacy policy
-          </label>
-        </p>
-        {error && <p role="alert">{error}</p>}
-        <button type="submit">Create my account</button>
-      </form>
-    </main>
+      }
+    >
+      <AuthForm onSubmit={handleSubmit}>
+        <div className={s.pair}>
+          {text('firstName', 'First name', { autoComplete: 'given-name' })}
+          {text('lastName', 'Last name', { autoComplete: 'family-name' })}
+        </div>
+        {text('email', 'Email', { type: 'email', autoComplete: 'email' })}
+        {text('password', 'Password', {
+          type: 'password',
+          autoComplete: 'new-password',
+          hint: 'At least 8 characters, with a letter and a digit',
+        })}
+        {text('phone', 'Phone', { type: 'tel', autoComplete: 'tel' })}
+        <Checkbox
+          label="I accept the terms and the privacy policy"
+          name="acceptedTerms"
+          checked={form.acceptedTerms}
+          onChange={handleChange}
+          required
+        />
+        {error && <Alert>{error}</Alert>}
+        <Button type="submit">Create my account</Button>
+      </AuthForm>
+    </AuthPage>
   );
 }

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { Alert, Button, Field } from '../components/ui';
+import AuthPage, { AuthForm } from './auth/AuthPage.jsx';
 
 // Forgotten password (FR-04): the user types their email and receives a
 // reset link. The API always gives the same message, whether the email has
@@ -28,33 +30,29 @@ export default function ForgotPassword() {
   }
 
   return (
-    <main>
-      <h1>Forgot your password?</h1>
-      <p>
-        Type the email of your account: we will send you a link to choose a new
-        password.
-      </p>
-      <form onSubmit={handleSubmit}>
+    <AuthPage
+      title="Forgot your password?"
+      intro="Type the email of your account: we will send you a link to choose a new password."
+      links={
         <p>
-          <label>
-            Email{' '}
-            <input
-              name="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-            />
-          </label>
+          <Link to="/login">Back to the login</Link>
         </p>
-        {error && <p role="alert">{error}</p>}
-        {message && <p role="status">{message}</p>}
-        <button type="submit">Send the link</button>
-      </form>
-      <p>
-        <Link to="/login">Back to the login</Link>
-      </p>
-    </main>
+      }
+    >
+      <AuthForm onSubmit={handleSubmit}>
+        <Field
+          label="Email"
+          name="email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          required
+        />
+        {error && <Alert>{error}</Alert>}
+        {message && <Alert tone="success">{message}</Alert>}
+        <Button type="submit">Send the link</Button>
+      </AuthForm>
+    </AuthPage>
   );
 }

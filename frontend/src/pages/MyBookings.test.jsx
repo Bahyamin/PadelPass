@@ -177,6 +177,62 @@ describe('My bookings page', () => {
     expect(screen.getByRole('link', { name: 'Change equipment' })).toBeTruthy();
   });
 
+  it('shows the last 10 past bookings, and all of them on demand', async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      ...past,
+      id: 100 + i,
+      courtName: `Court ${i + 1}`,
+    }));
+    fakeApi({
+      'GET /api/users/me': { status: 200, body: ada },
+      'GET /api/bookings/me': {
+        status: 200,
+        body: { upcoming: [], past: many, ...rules },
+      },
+    });
+    renderPage();
+
+    const section = await screen.findByRole('region', {
+      name: 'Past bookings',
+    });
+    // The heading row, then 10 bookings.
+    expect(within(section).getAllByRole('row')).toHaveLength(11);
+    fireEvent.click(
+      within(section).getByRole('button', {
+        name: 'Show all past bookings (12)',
+      }),
+    );
+    expect(within(section).getAllByRole('row')).toHaveLength(13);
+    expect(
+      within(section).queryByRole('button', { name: /Show all/ }),
+    ).toBeNull();
+  });
+
+  it('says there is nothing to pay for a cancelled booking', async () => {
+    fakeApi({
+      'GET /api/users/me': { status: 200, body: ada },
+      'GET /api/bookings/me': {
+        status: 200,
+        body: {
+          upcoming: [
+            { ...upcoming, status: 'CANCELLED', paymentStatus: 'UNPAID' },
+          ],
+          past: [],
+          ...rules,
+        },
+      },
+    });
+    renderPage();
+
+    const section = await screen.findByRole('region', {
+      name: 'Upcoming bookings',
+    });
+    const [, row] = within(section).getAllByRole('row');
+    expect(row.textContent).toMatch(/Cancelled/);
+    expect(row.textContent).toMatch(/Nothing to pay/);
+    expect(row.textContent).not.toMatch(/To pay at the club/);
+  });
+
   it('says when a list is empty', async () => {
     fakeApi({
       'GET /api/users/me': { status: 200, body: ada },

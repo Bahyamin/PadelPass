@@ -1,0 +1,101 @@
+/* The profile on the left, my data apart on the right. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  align-items: start;
+  gap: var(--s-7);
+}
+
+.form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+/* The email is shown, not editable: a line of text, not an input. */
+.email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--s-2);
+  padding: var(--s-3) 0;
+  border-block: 1px solid var(--rule);
+}
+
+.emailLabel {
+  min-width: 100%;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+
+.note {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+
+.start {
+  justify-self: start;
+}
+
+.data {
+  padding-left: var(--s-6);
+  border-left: 1px solid var(--rule);
+}
+
+.text {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.export {
+  color: var(--ink);
+  font-size: var(--fs-base);
+  font-weight: 650;
+  text-decoration-color: var(--ink-faint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .export:hover {
+    color: var(--brick-ink);
+    text-decoration-color: currentColor;
+  }
+}
+
+.question {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+
+  .data {
+    padding: var(--s-5) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+@media (max-width: 520px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

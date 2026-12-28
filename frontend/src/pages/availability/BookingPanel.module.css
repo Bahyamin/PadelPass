@@ -1,0 +1,208 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-5) var(--s-5) var(--s-5);
+  background: var(--sheet);
+  border-left: 1px solid var(--ink);
+  scrollbar-width: thin;
+}
+
+@media (max-width: 900px) {
+  .panel {
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+    overflow: visible;
+  }
+}
+
+.title {
+  padding-bottom: var(--s-2);
+  border-bottom: 2px solid var(--ink);
+  font-stretch: var(--condensed);
+  font-size: var(--fs-sm);
+  font-weight: 750;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+
+.text {
+  color: var(--ink-2);
+  max-width: 38ch;
+}
+
+/* The chosen slot, set as the panel's headline. */
+.slotTitle {
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--rule);
+}
+
+.slotName {
+  font-stretch: var(--condensed);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+
+.slotMeta {
+  margin-top: var(--s-2);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.label {
+  margin-bottom: var(--s-2);
+  padding: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+
+.equipment {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.itemName {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+.itemMeta {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+/* The bill: lines, then the total in the condensed headline voice. */
+.bill {
+  margin-top: auto;
+  padding-top: var(--s-3);
+  border-top: 2px solid var(--ink);
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  padding: 2px 0;
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+.totalLabel {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.totalValue {
+  min-width: 5ch;
+  text-align: right;
+  font-stretch: var(--condensed);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Leaving the slot stands apart from Confirm. */
+.leave {
+  align-self: flex-start;
+  margin-top: var(--s-1);
+}
+
+.visitor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.doneMark {
+  font-stretch: var(--condensed);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ok);
+}
+
+.legend {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.swatch {
+  width: 28px;
+  height: 16px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+}
+
+.swFree {
+  background: var(--free);
+  border-color: var(--rule);
+}
+
+.swSelected {
+  background: var(--brick);
+}
+
+.swBooked {
+  background: var(--hatch);
+  border-color: var(--rule-soft);
+}
+
+.swClosed {
+  background: var(--closed);
+}
+
+.swShort {
+  border: 1px dashed var(--rule);
+}

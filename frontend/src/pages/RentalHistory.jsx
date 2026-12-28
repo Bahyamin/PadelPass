@@ -1,5 +1,7 @@
 import { Link, useParams } from 'react-router';
 import useApi from '../hooks/useApi.js';
+import { Alert, Page, Table } from '../components/ui';
+import s from './RentalHistory.module.css';
 
 const CONDITION_LABELS = { OK: 'OK', DAMAGED: 'Damaged', MISSING: 'Missing' };
 
@@ -8,9 +10,9 @@ const showTime = (local) => (local ? local.replace('T', ' ') : '');
 
 // The rentals, most recent first. who: shows the player or the item.
 function RentalsTable({ rentals, who }) {
-  if (rentals.length === 0) return <p>No rental yet.</p>;
+  if (rentals.length === 0) return <p className={s.note}>No rental yet.</p>;
   return (
-    <table>
+    <Table stacked>
       <thead>
         <tr>
           <th scope="col">Booking</th>
@@ -18,20 +20,28 @@ function RentalsTable({ rentals, who }) {
           <th scope="col">Picked up</th>
           <th scope="col">Returned</th>
           <th scope="col">Condition</th>
-          <th scope="col">Fee</th>
+          <th scope="col" data-align="end">
+            Fee
+          </th>
         </tr>
       </thead>
       <tbody>
         {rentals.map((rental) => (
           <tr key={rental.id}>
             <td>
-              <Link to={`/staff/bookings/${rental.bookingId}`}>
+              <Link
+                to={`/staff/bookings/${rental.bookingId}`}
+                className={s.link}
+              >
                 {`${rental.date} ${rental.start}, ${rental.courtName}`}
               </Link>
             </td>
-            <td>
+            <td data-label={who === 'player' ? 'Player' : 'Item'}>
               {who === 'player' && rental.playerId && (
-                <Link to={`/admin/players/${rental.playerId}/rentals`}>
+                <Link
+                  to={`/admin/players/${rental.playerId}/rentals`}
+                  className={s.link}
+                >
                   {rental.player}
                 </Link>
               )}
@@ -40,34 +50,40 @@ function RentalsTable({ rentals, who }) {
                 `Guest: ${rental.player}`}
               {who === 'item' && `${rental.code} (${rental.typeName})`}
             </td>
-            <td>{showTime(rental.pickedUpAt)}</td>
-            <td>{showTime(rental.returnedAt) || 'Not returned'}</td>
-            <td>
+            <td data-label="Picked up" className={s.nowrap}>
+              {showTime(rental.pickedUpAt)}
+            </td>
+            <td
+              data-label="Returned"
+              className={rental.returnedAt ? s.nowrap : s.out}
+            >
+              {showTime(rental.returnedAt) || 'Not returned'}
+            </td>
+            <td
+              data-label="Condition"
+              className={rental.incident ? s.incident : undefined}
+            >
               {CONDITION_LABELS[rental.returnCondition] ?? ''}
               {rental.incident && ' (incident)'}
             </td>
-            <td>
+            <td data-label="Fee" data-align="end" className={s.nowrap}>
               {Number(rental.feeCharged) > 0 ? `${rental.feeCharged} EUR` : ''}
             </td>
           </tr>
         ))}
       </tbody>
-    </table>
+    </Table>
   );
 }
 
 function HistoryPage({ error, title, children }) {
   return (
-    <main>
-      <h1>Rental history</h1>
-      {error && <p role="alert">{error}</p>}
-      {!error && !title && <p>Loading…</p>}
-      {title && <h2>{title}</h2>}
+    <Page title="Rental history" className={s.page}>
+      {error && <Alert>{error}</Alert>}
+      {!error && !title && <p className={s.note}>Loading…</p>}
+      {title && <h2 className={s.title}>{title}</h2>}
       {children}
-      <p>
-        <Link to="/">Back to the home page</Link>
-      </p>
-    </main>
+    </Page>
   );
 }
 
@@ -83,9 +99,9 @@ export function ItemHistory() {
       {data && (
         <>
           <RentalsTable rentals={data.rentals} who="player" />
-          <p>
-            <Link to="/admin/equipment">Back to the inventory</Link>
-          </p>
+          <Link to="/admin/equipment" className={s.back}>
+            Back to the inventory
+          </Link>
         </>
       )}
     </HistoryPage>
@@ -105,7 +121,9 @@ export function PlayerHistory() {
     >
       {data && (
         <>
-          <p>{`${data.rentals.length} rental(s), ${incidents} incident(s)`}</p>
+          <p className={s.count}>
+            {`${data.rentals.length} rental(s), ${incidents} incident(s)`}
+          </p>
           <RentalsTable rentals={data.rentals} who="item" />
         </>
       )}
